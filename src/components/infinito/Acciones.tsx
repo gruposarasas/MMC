@@ -6,49 +6,6 @@ import { toast } from '../Toast';
 import { enviar, Opciones, Cheque, CampoPlata } from './Comun';
 import { Icono } from './Iconos';
 
-/** Pagar una factura que quedó a pagar: se elige el medio con botones grandes. */
-export function PagarCompra({ id, monto, moneda }: { id: string; monto: number; moneda: Moneda }) {
-  const router = useRouter();
-  const [abierto, setAbierto] = useState(false);
-  const [pago, setPago] = useState<'efectivo' | 'transferencia' | 'cheque' | null>(null);
-  const [cheque, setCheque] = useState({ numero: '', banco: '', fecha: '' });
-  const [enviando, setEnviando] = useState(false);
-  if (!abierto) return <button type="button" className="inf-btn" onClick={() => setAbierto(true)}><Icono n="pago" />Pagar {plata(monto, moneda)}</button>;
-  return (
-    <div className="inf-caja">
-      <p className="inf-label">¿Cómo la pagaste?</p>
-      <Opciones columnas={2} opciones={[{ v: 'efectivo', t: 'Efectivo', i: 'efectivo' }, { v: 'transferencia', t: 'Transferencia', i: 'transferencia' }, { v: 'cheque', t: 'Cheque', i: 'cheque' }]} valor={pago} onElegir={(v) => setPago(v as typeof pago)} />
-      {pago === 'cheque' && <Cheque v={cheque} set={(x) => setCheque((c) => ({ ...c, ...x }))} />}
-      <div className="inf-paso-botones">
-        <button type="button" className="inf-btn" disabled={!pago || enviando || (pago === 'cheque' && (!cheque.numero || !cheque.fecha))} onClick={async () => {
-          setEnviando(true);
-          const r = await enviar('/api/inf/compra', { id, accion: 'pagar', pago, chequeNumero: cheque.numero, chequeBanco: cheque.banco, chequeFecha: cheque.fecha });
-          setEnviando(false);
-          if (r) { toast('Listo: quedó pagada.'); router.refresh(); }
-        }}>{enviando ? 'Guardando…' : 'Confirmar pago'}</button>
-        <button type="button" className="inf-btn linea" onClick={() => setAbierto(false)}>Cancelar</button>
-      </div>
-    </div>
-  );
-}
-
-/** Unir un remito con su factura (del mismo proveedor). */
-export function UnirRemito({ id, facturas }: { id: string; facturas: { id: string; texto: string }[] }) {
-  const router = useRouter();
-  const [abierto, setAbierto] = useState(false);
-  if (!facturas.length) return null;
-  if (!abierto) return <button type="button" className="inf-btn linea" onClick={() => setAbierto(true)}><Icono n="unir" />Ya llegó la factura</button>;
-  return (
-    <div className="inf-caja">
-      <p className="inf-label">¿Cuál es la factura de este remito?</p>
-      <Opciones opciones={facturas.map((f) => ({ v: f.id, t: f.texto, i: 'factura' as const }))} onElegir={async (v) => {
-        if (await enviar('/api/inf/compra', { id, accion: 'unir', factura: v })) { toast('Remito unido a su factura.'); router.refresh(); }
-      }} />
-      <button type="button" className="inf-btn linea" onClick={() => setAbierto(false)}>Cancelar</button>
-    </div>
-  );
-}
-
 /** Reservar una unidad para alguien. */
 export function Reservar({ id }: { id: string }) {
   const router = useRouter();
@@ -85,32 +42,6 @@ export function EditarUnidad({ u }: { u: { id: string; nombre: string; m2: numbe
         <button type="button" className="inf-btn linea" onClick={() => setAbierto(false)}>Cancelar</button>
       </div>
     </div>
-  );
-}
-
-/** Alta o cambio de una persona de mano de obra. */
-export function FormPersona({ p }: { p?: { id: string; nombre: string; oficio: string; telefono: string; pago_por: 'dia' | 'semana'; valor: number; moneda: Moneda } }) {
-  const router = useRouter();
-  const [v, setV] = useState({ nombre: p?.nombre ?? '', oficio: p?.oficio ?? '', telefono: p?.telefono ?? '', pago_por: p?.pago_por ?? 'dia', valor: p?.valor ? p.valor.toLocaleString('es-AR') : '', moneda: p?.moneda ?? 'ARS' as Moneda });
-  const [enviando, setEnviando] = useState(false);
-  return (
-    <form className="inf-form" onSubmit={async (e) => {
-      e.preventDefault();
-      setEnviando(true);
-      const r = await enviar('/api/inf/personal', { id: p?.id, ...v });
-      setEnviando(false);
-      if (r) { toast('Guardado.'); router.push('/infinito/mano-de-obra'); router.refresh(); }
-    }}>
-      <label className="inf-campo">Nombre y apellido<input className="inf-input" value={v.nombre} onChange={(e) => setV({ ...v, nombre: e.target.value.slice(0, 80) })} autoFocus={!p} /></label>
-      <label className="inf-campo">Oficio <small>(albañil, electricista, plomero…)</small><input className="inf-input" value={v.oficio} onChange={(e) => setV({ ...v, oficio: e.target.value.slice(0, 60) })} /></label>
-      <label className="inf-campo">Teléfono <small>(opcional)</small><input className="inf-input" type="tel" inputMode="tel" value={v.telefono} onChange={(e) => setV({ ...v, telefono: e.target.value.slice(0, 30) })} /></label>
-      <span className="inf-label">Cobra por</span>
-      <Opciones columnas={2} opciones={[{ v: 'dia', t: 'Día', i: 'dia' }, { v: 'semana', t: 'Semana', i: 'calendario' }]} valor={v.pago_por} onElegir={(x) => setV({ ...v, pago_por: x as 'dia' | 'semana' })} />
-      <span className="inf-label">¿Cuánto cobra por {v.pago_por === 'semana' ? 'semana' : 'día'}?</span>
-      <Opciones columnas={2} opciones={[{ v: 'ARS', t: 'Pesos', b: '$' }, { v: 'USD', t: 'Dólares', b: 'US$' }]} valor={v.moneda} onElegir={(m) => setV({ ...v, moneda: m as Moneda })} />
-      <CampoPlata valor={v.valor} onCambio={(x) => setV({ ...v, valor: x })} moneda={v.moneda} />
-      <button type="submit" className="inf-btn" disabled={enviando || v.nombre.trim().length < 2}>{enviando ? 'Guardando…' : 'Guardar'}</button>
-    </form>
   );
 }
 

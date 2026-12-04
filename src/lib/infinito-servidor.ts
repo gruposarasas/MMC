@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { NextResponse } from 'next/server';
 import { db } from './supabase';
 import { leer, COOKIE_INF } from './sesion';
-import { hoy, sumarDias, normalizar, type Moneda, type TipoCompra, type MedioPago, type EstadoUnidad } from './infinito';
+import { hoy, sumarDias, normalizar, type Moneda, type EstadoUnidad } from './infinito';
 
 // ------------------------------------------------------------ claves y sesión
 const scrypt = promisify(scryptCb) as (clave: string, sal: Buffer, largo: number) => Promise<Buffer>;
@@ -63,12 +63,12 @@ export async function obras(): Promise<Obra[]> {
 export type Proveedor = { id: string; nombre: string; telefono: string; usos: number };
 /** Proveedores, los más usados primero. */
 export async function proveedores(): Promise<Proveedor[]> {
-  const [{ data: ps }, { data: cs }] = await Promise.all([
-    db().from('inf_proveedores').select('id, nombre, telefono').eq('activo', true).order('nombre').limit(1000),
-    db().from('inf_compras').select('proveedor_id').not('proveedor_id', 'is', null).eq('anulada', false).order('created_at', { ascending: false }).limit(2000),
+  const [{ data: ps }, { data: gs }] = await Promise.all([
+    db().from('inf_proveedores').select('id, nombre, telefono').eq('activo', true).order('nombre').limit(2000),
+    db().from('inf_gastos').select('proveedor_id').eq('anulado', false).order('created_at', { ascending: false }).limit(3000),
   ]);
   const usos = new Map<string, number>();
-  for (const c of cs || []) usos.set(c.proveedor_id as string, (usos.get(c.proveedor_id as string) || 0) + 1);
+  for (const g of gs || []) usos.set(g.proveedor_id as string, (usos.get(g.proveedor_id as string) || 0) + 1);
   return ((ps || []) as Omit<Proveedor, 'usos'>[]).map((p) => ({ ...p, usos: usos.get(p.id) || 0 })).sort((a, b) => b.usos - a.usos || a.nombre.localeCompare(b.nombre));
 }
 
@@ -88,47 +88,35 @@ export async function proveedorPorNombre(nombre: string) {
   return data.id as string;
 }
 
-export type Persona = { id: string; nombre: string; oficio: string; telefono: string; pago_por: 'dia' | 'semana'; valor: number; moneda: Moneda; activo: boolean };
-export async function personal(todos = false): Promise<Persona[]> {
-  let q = db().from('inf_personal').select('id, nombre, oficio, telefono, pago_por, valor, moneda, activo').order('nombre');
-  if (!todos) q = q.eq('activo', true);
-  const { data } = await q;
-  return ((data || []) as Persona[]).map((p) => ({ ...p, valor: Number(p.valor) }));
-}
-
-// ------------------------------------------------------------ compras
-export type Compra = {
-  id: string; numero: number; obra_id: string; tipo: TipoCompra; documento: 'factura' | 'remito' | 'pago';
-  proveedor_id: string | null; persona_id: string | null; fecha: string; comprobante: string; detalle: string; moneda: Moneda; monto: number | null;
-  dias: number | null; pago: MedioPago | null; pagado: boolean; pagado_el: string | null; cheque_numero: string; cheque_banco: string; cheque_fecha: string | null;
-  factura_id: string | null; foto: string | null; foto_tipo: string | null; anulada: boolean; anulada_motivo: string; created_at: string;
-  proveedor: string; persona: string; obra: string; cargo: string;
+// ------------------------------------------------------------ gastos
+export type Gasto = {
+  id: string; numero: number; obra_id: string; proveedor_id: string; fecha: string; descripcion: string; moneda: Moneda; monto: number;
+  foto: string | null; foto_tipo: string | null; anulado: boolean; anulado_motivo: string; created_at: string;
+  proveedor: string; obra: string; cargo: string;
 };
-const COLS_COMPRA = 'id, numero, obra_id, tipo, documento, proveedor_id, persona_id, fecha, comprobante, detalle, moneda, monto, dias, pago, pagado, pagado_el, cheque_numero, cheque_banco, cheque_fecha, factura_id, foto, foto_tipo, anulada, anulada_motivo, created_at, inf_proveedores(nombre), inf_personal(nombre), inf_obras(nombre), inf_usuarios!inf_compras_cargado_por_fkey(nombre)';
+const COLS_GASTO = 'id, numero, obra_id, proveedor_id, fecha, descripcion, moneda, monto, foto, foto_tipo, anulado, anulado_motivo, created_at, inf_proveedores(nombre), inf_obras(nombre), inf_usuarios!inf_gastos_cargado_por_fkey(nombre)';
 
-function armarCompra(c: Record<string, unknown>): Compra {
-  const n = (k: string) => (c[k] as { nombre: string } | null)?.nombre ?? '';
-  return { ...(c as unknown as Compra), monto: c.monto == null ? null : Number(c.monto), dias: c.dias == null ? null : Number(c.dias), proveedor: n('inf_proveedores'), persona: n('inf_personal'), obra: n('inf_obras'), cargo: n('inf_usuarios') };
+function armarGasto(g: Record<string, unknown>): Gasto {
+  const n = (k: string) => (g[k] as { nombre: string } | null)?.nombre ?? '';
+  return { ...(g as unknown as Gasto), monto: Number(g.monto), proveedor: n('inf_proveedores'), obra: n('inf_obras'), cargo: n('inf_usuarios') };
 }
 
-export async function compras(f: { obra?: string; documento?: string; aPagar?: boolean; sinFactura?: boolean; proveedor?: string; persona?: string; limite?: number; desde?: string } = {}) {
-  let q = db().from('inf_compras').select(COLS_COMPRA).eq('anulada', false);
+/** Gastos vigentes (los anulados no), del más nuevo al más viejo. */
+export async function gastos(f: { obra?: string; proveedor?: string; desde?: string; hasta?: string; limite?: number } = {}) {
+  let q = db().from('inf_gastos').select(COLS_GASTO).eq('anulado', false);
   if (f.obra) q = q.eq('obra_id', f.obra);
-  if (f.documento) q = q.eq('documento', f.documento);
-  if (f.aPagar) q = q.eq('pagado', false).neq('documento', 'remito');
-  if (f.sinFactura) q = q.eq('documento', 'remito').is('factura_id', null);
   if (f.proveedor) q = q.eq('proveedor_id', f.proveedor);
-  if (f.persona) q = q.eq('persona_id', f.persona);
   if (f.desde) q = q.gte('fecha', f.desde);
-  const { data, error } = await q.order('fecha', { ascending: false }).order('created_at', { ascending: false }).limit(f.limite ?? 300);
+  if (f.hasta) q = q.lte('fecha', f.hasta);
+  const { data, error } = await q.order('fecha', { ascending: false }).order('created_at', { ascending: false }).limit(f.limite ?? 500);
   if (error) throw error;
-  return (data || []).map(armarCompra);
+  return (data || []).map(armarGasto);
 }
 
-export async function compraPorId(id: string) {
+export async function gastoPorId(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data } = await db().from('inf_compras').select(`${COLS_COMPRA}, anulada_at`).eq('id', id).maybeSingle();
-  return data ? armarCompra(data) : null;
+  const { data } = await db().from('inf_gastos').select(COLS_GASTO).eq('id', id).maybeSingle();
+  return data ? armarGasto(data) : null;
 }
 
 // ------------------------------------------------------------ fotos de comprobantes (bucket privado)
@@ -146,7 +134,7 @@ export async function subirFoto(archivo: File) {
   const buf = Buffer.from(await archivo.arrayBuffer());
   const tipo = tipoArchivo(buf);
   if (!tipo) throw new Error('El comprobante tiene que ser una foto (JPG o PNG) o un PDF.');
-  const path = `compras/${hoy().slice(0, 7)}/${randomBytes(12).toString('hex')}.${EXT[tipo]}`;
+  const path = `gastos/${hoy().slice(0, 7)}/${randomBytes(12).toString('hex')}.${EXT[tipo]}`;
   const { error } = await db().storage.from('infinito').upload(path, buf, { contentType: tipo, upsert: false });
   if (error) throw new Error('No se pudo subir la foto. Probá de nuevo.');
   return { path, tipo };
@@ -251,25 +239,42 @@ type PorMoneda = Record<Moneda, number>;
 const cero = (): PorMoneda => ({ ARS: 0, USD: 0 });
 
 export async function resumen(obraId: string) {
-  const [cs, us, vs, { data: cuotas }, { data: cobros }] = await Promise.all([
-    compras({ obra: obraId, limite: 20000 }),
+  const [gs, us, vs, { data: cuotas }, { data: cobros }] = await Promise.all([
+    gastos({ obra: obraId, limite: 20000 }),
     unidades(obraId),
     ventas(),
     db().from('inf_cuotas').select('venta_id, vence, monto, cobrado, inf_ventas!inner(moneda, anulada, inf_unidades!inner(obra_id))').eq('inf_ventas.anulada', false).eq('inf_ventas.inf_unidades.obra_id', obraId).limit(20000),
     db().from('inf_cobros').select('aplicado, monto, moneda, medio, cheque_estado, cheque_fecha, inf_ventas!inner(moneda, inf_unidades!inner(obra_id))').eq('anulado', false).eq('inf_ventas.inf_unidades.obra_id', obraId).limit(20000),
   ]);
-  const gastos = { materiales: cero(), mano_obra: cero(), otros: cero(), total: cero(), aPagar: cero() };
-  for (const c of cs) {
-    if (c.documento === 'remito' || c.monto == null) continue;
-    gastos[c.tipo][c.moneda] += c.monto;
-    gastos.total[c.moneda] += c.monto;
-    if (!c.pagado) gastos.aPagar[c.moneda] += c.monto;
+  // Gastos: total, este mes, por mes (últimos 12) y por proveedor.
+  const h = hoy();
+  const mes = h.slice(0, 7);
+  const total = cero(), esteMes = cero();
+  const porMes = new Map<string, PorMoneda>();
+  const porProveedor = new Map<string, { id: string; nombre: string; cantidad: number; monto: PorMoneda }>();
+  for (const g of gs) {
+    total[g.moneda] += g.monto;
+    if (g.fecha.startsWith(mes)) esteMes[g.moneda] += g.monto;
+    const m = g.fecha.slice(0, 7);
+    if (!porMes.has(m)) porMes.set(m, cero());
+    porMes.get(m)![g.moneda] += g.monto;
+    if (!porProveedor.has(g.proveedor_id)) porProveedor.set(g.proveedor_id, { id: g.proveedor_id, nombre: g.proveedor, cantidad: 0, monto: cero() });
+    const p = porProveedor.get(g.proveedor_id)!;
+    p.cantidad++;
+    p.monto[g.moneda] += g.monto;
   }
+  const meses: string[] = [];
+  for (let [a, m] = mes.split('-').map(Number), k = 0; k < 12; k++) {
+    meses.unshift(`${a}-${String(m).padStart(2, '0')}`);
+    if (--m === 0) { m = 12; a--; }
+  }
+  const gastosPorMes = meses.map((m) => ({ mes: m, monto: porMes.get(m) ?? cero() })).filter((x, i, xs) => x.monto.ARS || x.monto.USD || xs.slice(0, i).some((y) => y.monto.ARS || y.monto.USD));
+  const gastosPorProveedor = [...porProveedor.values()].sort((a, b) => b.monto.ARS + b.monto.USD * 1000 - (a.monto.ARS + a.monto.USD * 1000));
+
   const deObra = vs.filter((v) => v.obra_id === obraId);
   const vendido = cero();
   for (const v of deObra) vendido[v.moneda] += v.total;
   const cobrado = cero(), porCobrar = cero(), vencido = cero();
-  const h = hoy();
   for (const q of (cuotas || []) as unknown as { vence: string; monto: number; cobrado: number; inf_ventas: { moneda: Moneda } }[]) {
     const m = q.inf_ventas.moneda;
     cobrado[m] += Number(q.cobrado);
@@ -280,23 +285,16 @@ export async function resumen(obraId: string) {
   for (const c of (cobros || []) as unknown as { monto: number; moneda: Moneda; medio: string; cheque_estado: string | null }[]) if (c.medio === 'cheque' && c.cheque_estado === 'en_cartera') cartera[c.moneda] += Number(c.monto);
   const estados = { disponible: 0, reservada: 0, vendida: 0 } as Record<EstadoUnidad, number>;
   for (const u of us) estados[u.estado]++;
-  return { gastos, vendido, cobrado, porCobrar, vencido, cartera, estados, unidades: us.length, ventas: deObra.length };
+  return { gastos: { total, esteMes, cantidad: gs.length, porMes: gastosPorMes, porProveedor: gastosPorProveedor }, vendido, cobrado, porCobrar, vencido, cartera, estados, unidades: us.length, ventas: deObra.length };
 }
 
 /** Avisos de la pantalla de inicio. */
 export async function avisos() {
   const h = hoy();
-  const [pend, cheques, aPagar, remitos] = await Promise.all([
-    cuotasPendientes(7),
-    chequesEnCartera(),
-    db().from('inf_compras').select('id', { count: 'exact', head: true }).eq('anulada', false).eq('pagado', false).neq('documento', 'remito'),
-    db().from('inf_compras').select('id', { count: 'exact', head: true }).eq('anulada', false).eq('documento', 'remito').is('factura_id', null),
-  ]);
+  const [pend, cheques] = await Promise.all([cuotasPendientes(7), chequesEnCartera()]);
   return {
     vencidas: pend.filter((c) => c.vence < h).length,
     vencenPronto: pend.filter((c) => c.vence >= h).length,
     chequesSemana: cheques.filter((c) => (c.cheque_fecha ?? '') <= sumarDias(h, 7)).length,
-    aPagar: aPagar.count ?? 0,
-    remitos: remitos.count ?? 0,
   };
 }

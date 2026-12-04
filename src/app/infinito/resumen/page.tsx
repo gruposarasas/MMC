@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { usuarioActual, obras, resumen, ultimosCobros, compras } from '@/lib/infinito-servidor';
+import { usuarioActual, obras, resumen, ultimosCobros, gastos } from '@/lib/infinito-servidor';
 import { plata, fecha, type Moneda } from '@/lib/infinito';
 import { Cabecera } from '@/components/infinito/Comun';
+import { Icono } from '@/components/infinito/Iconos';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
 
 export const dynamic = 'force-dynamic';
 export const metadata = META('Resumen');
 
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const dos = (x: Record<Moneda, number>) => {
   const t = [x.USD ? plata(x.USD, 'USD') : '', x.ARS ? plata(x.ARS, 'ARS') : ''].filter(Boolean);
   return t.length ? t : [plata(0, 'ARS')];
@@ -24,7 +26,7 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
   const [os, sp] = await Promise.all([obras(), searchParams]);
   const obra = os.find((o) => o.id === sp.obra) ?? os[0];
   if (!obra) redirect('/infinito');
-  const [r, cobros, cargas] = await Promise.all([resumen(obra.id), ultimosCobros(8), compras({ obra: obra.id, limite: 8 })]);
+  const [r, cobros, ultimos] = await Promise.all([resumen(obra.id), ultimosCobros(6), gastos({ obra: obra.id, limite: 6 })]);
   const pct = r.unidades ? Math.round((r.estados.vendida / r.unidades) * 100) : 0;
   return (
     <main className="inf-pagina">
@@ -48,12 +50,23 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
       <section className="inf-bloque">
         <h3>Gastos de la obra</h3>
         <div className="inf-cifras">
-          <Cifra t="Materiales" x={r.gastos.materiales} />
-          <Cifra t="Mano de obra" x={r.gastos.mano_obra} />
-          <Cifra t="Otros gastos" x={r.gastos.otros} />
-          <Cifra t="Total gastado" x={r.gastos.total} c="fuerte" />
-          <Cifra t="Se les debe a proveedores" x={r.gastos.aPagar} c={r.gastos.aPagar.ARS + r.gastos.aPagar.USD > 0 ? 'mal' : ''} />
+          <Cifra t="Gastado este mes" x={r.gastos.esteMes} />
+          <Cifra t="Gastado en total" x={r.gastos.total} c="fuerte" />
         </div>
+        <p className="inf-sub" style={{ margin: '10px 0 0' }}>{r.gastos.cantidad} {r.gastos.cantidad === 1 ? 'gasto cargado' : 'gastos cargados'}.</p>
+        {r.gastos.porMes.length > 0 && (
+          <>
+            <h4 className="inf-sub-t">Por mes</h4>
+            <ul className="inf-mini">{[...r.gastos.porMes].reverse().map((m) => <li key={m.mes}><span>{MESES[Number(m.mes.slice(5, 7)) - 1]} {m.mes.slice(0, 4)}</span><b>{dos(m.monto).join(' + ')}</b></li>)}</ul>
+          </>
+        )}
+        {r.gastos.porProveedor.length > 0 && (
+          <>
+            <h4 className="inf-sub-t">Por proveedor</h4>
+            <ul className="inf-mini">{r.gastos.porProveedor.slice(0, 12).map((p) => <li key={p.id}><span>{p.nombre} <small>({p.cantidad})</small></span><b>{dos(p.monto).join(' + ')}</b></li>)}</ul>
+          </>
+        )}
+        <a className="inf-btn linea" style={{ marginTop: 16 }} href="/api/inf/gastos/excel"><Icono n="documento" />Descargar todos los gastos (Excel)</a>
       </section>
 
       <div className="inf-dos-col">
@@ -62,8 +75,8 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
           {cobros.length ? <ul className="inf-mini">{cobros.map((c) => <li key={c.id}><span>{fecha(c.fecha)} · {c.comprador} ({c.unidad}) · cargó {c.cargo}</span><b>{plata(c.monto, c.moneda)}</b></li>)}</ul> : <p className="inf-vacio">Todavía no hay cobros.</p>}
         </section>
         <section className="inf-bloque">
-          <h3>Últimas cargas</h3>
-          {cargas.length ? <ul className="inf-mini">{cargas.map((c) => <li key={c.id}><span>{fecha(c.fecha)} · {c.documento === 'pago' ? c.persona : c.proveedor} · cargó {c.cargo}</span><b>{c.monto != null ? plata(c.monto, c.moneda) : 'Remito'}</b></li>)}</ul> : <p className="inf-vacio">Todavía no hay cargas.</p>}
+          <h3>Últimos gastos</h3>
+          {ultimos.length ? <ul className="inf-mini">{ultimos.map((g) => <li key={g.id}><span>{fecha(g.fecha)} · {g.proveedor} · cargó {g.cargo}</span><b>{plata(g.monto, g.moneda)}</b></li>)}</ul> : <p className="inf-vacio">Todavía no hay gastos.</p>}
         </section>
       </div>
     </main>

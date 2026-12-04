@@ -332,3 +332,42 @@ a.inf-tarjeta:hover{border-color:var(--linea2)}
   .inf-wm-p{font-size:34px}
 }
 @media (prefers-reduced-motion:reduce){.inf *{transition:none!important}}
+
+/* gastos */
+.inf-rapido{display:flex;align-items:center;gap:14px;max-width:640px;margin:-50px auto 12px;width:calc(100% - 32px);padding:16px 18px;border-radius:18px;background:var(--sup);border:1px solid var(--linea);box-shadow:var(--sombra);color:var(--t);text-decoration:none}
+.inf-rapido>.inf-ico:first-child{display:block;width:46px;height:46px;padding:11px;border-radius:14px;background:var(--negro);color:var(--arena)}
+.inf-rapido span{display:flex;flex-direction:column;flex:1;min-width:0}
+.inf-rapido b{font-size:19px;letter-spacing:-.01em}
+.inf-rapido small{color:var(--g);font-size:14.5px}
+.inf-rapido>.inf-ico:last-child{color:var(--g2);width:22px;height:22px}
+.inf-rapido+.inf-menu{margin-top:0}
+.inf-menu.n3>:last-child{grid-column:1 / -1;min-height:112px}
+.inf-btn-gran{min-height:64px;font-size:19px;margin-bottom:14px}
+.inf-btn-gran .inf-ico{width:24px;height:24px}
+.inf-numeros.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.inf-mes{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 10px;font-size:17px!important}
+.inf-mes span{font-weight:700}
+.inf-mes b{font-size:16px;color:var(--g);white-space:nowrap}
+.inf-desc{color:var(--t)!important;font-size:15.5px!important}
+.inf-elegido{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 14px;border:1px solid var(--negro);border-radius:14px;background:var(--sup);box-shadow:inset 0 0 0 1px var(--negro)}
+.inf-elegido .inf-opcion-t{font-size:18px;font-weight:700}
+.inf-sugeridos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.inf-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--linea2);background:var(--sup);border-radius:999px;font-size:15.5px;font-weight:700;color:var(--t);cursor:pointer;font-family:inherit}
+.inf-chip:hover{border-color:var(--taupe2)}
+.inf-chip.on{background:var(--negro);border-color:var(--negro);color:#fff}
+.inf-chip.nuevo{border-style:dashed;color:var(--taupe)}
+.inf-chip .inf-ico{width:18px;height:18px}
+.inf-fecha{display:flex;gap:8px;align-items:center;margin-top:8px}
+.inf-fecha .inf-input{flex:1;min-width:0;margin:0}
+.inf-adjuntar{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:1.5px dashed var(--linea2);border-radius:14px;background:var(--crema);font-weight:700;font-size:16.5px;color:var(--taupe);cursor:pointer}
+.inf-adjuntar:hover{border-color:var(--taupe)}
+.inf-adjuntar input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.inf-adjuntar .inf-ico{width:24px;height:24px}
+.inf-miniatura{width:44px;height:44px;object-fit:cover;border-radius:10px;flex:none}
+.inf-sub-t{margin:20px 0 4px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--g);font-weight:700}
+.inf-mini small{font-size:13px;color:var(--g2)}
+.inf-form .inf-campo:first-child{margin-top:0}
+.inf-total-mes{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--sup);border:1px solid var(--linea)}
+.inf-total-mes span{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.inf-total-mes div{display:flex;flex-direction:column;align-items:flex-end}
+.inf-total-mes b{font-size:21px;letter-spacing:-.015em;white-space:nowrap}

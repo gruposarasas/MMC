@@ -47,21 +47,6 @@ export function sumarMeses(d: string, n: number) {
   return f.toISOString().slice(0, 10);
 }
 
-export type TipoCompra = 'materiales' | 'mano_obra' | 'otros';
-export const TIPOS_COMPRA: Record<TipoCompra, { nombre: string; icono: 'materiales' | 'mano_obra' | 'otros' }> = {
-  materiales: { nombre: 'Materiales', icono: 'materiales' },
-  mano_obra: { nombre: 'Mano de obra', icono: 'mano_obra' },
-  otros: { nombre: 'Otros gastos', icono: 'otros' },
-};
-
-export type MedioPago = 'a_pagar' | 'efectivo' | 'transferencia' | 'cheque';
-export const MEDIOS: Record<MedioPago, { nombre: string; icono: 'reloj' | 'efectivo' | 'transferencia' | 'cheque' }> = {
-  a_pagar: { nombre: 'Queda a pagar', icono: 'reloj' },
-  efectivo: { nombre: 'Efectivo', icono: 'efectivo' },
-  transferencia: { nombre: 'Transferencia', icono: 'transferencia' },
-  cheque: { nombre: 'Cheque', icono: 'cheque' },
-};
-
 export const TIPOS_UNIDAD: Record<string, { uno: string; varios: string }> = {
   lote: { uno: 'Lote', varios: 'Lotes' },
   duplex: { uno: 'Dúplex', varios: 'Dúplex' },
