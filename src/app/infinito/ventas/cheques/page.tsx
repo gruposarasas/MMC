@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { usuarioActual, chequesEnCartera } from '@/lib/infinito-servidor';
+import { usuarioActual, chequesEnCartera, soloEquipo } from '@/lib/infinito-servidor';
 import { plata, fecha, hoy, sumarDias } from '@/lib/infinito';
 import { Cabecera, BotonAccion } from '@/components/infinito/Comun';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
@@ -11,6 +11,7 @@ export const metadata = META('Cheques');
 export default async function Cheques() {
   const u = await usuarioActual();
   if (!u) return <PantallaEntrar />;
+  soloEquipo(u);
   const cs = await chequesEnCartera();
   const h = hoy(), semana = sumarDias(h, 7);
   return (

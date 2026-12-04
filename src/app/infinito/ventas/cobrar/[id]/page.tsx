@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { usuarioActual, ventaPorId, cuotasDe } from '@/lib/infinito-servidor';
+import { usuarioActual, ventaPorId, cuotasDe, soloEquipo } from '@/lib/infinito-servidor';
 import { Cabecera } from '@/components/infinito/Comun';
 import { Cobrar } from '@/components/infinito/Pagos';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
@@ -10,6 +10,7 @@ export const metadata = META('Cobrar');
 export default async function CobrarVenta({ params }: { params: Promise<{ id: string }> }) {
   const u = await usuarioActual();
   if (!u) return <PantallaEntrar />;
+  soloEquipo(u);
   const v = await ventaPorId((await params).id);
   if (!v) notFound();
   const cs = await cuotasDe(v.id);

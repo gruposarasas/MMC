@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { usuarioActual, obras, unidades, ventas } from '@/lib/infinito-servidor';
+import { usuarioActual, obras, unidades, ventas, soloEquipo } from '@/lib/infinito-servidor';
 import { normalizar, ESTADOS_UNIDAD, TIPOS_UNIDAD, type EstadoUnidad } from '@/lib/infinito';
 import { Cabecera } from '@/components/infinito/Comun';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
@@ -12,6 +12,7 @@ export const metadata = META('Ventas');
 export default async function Ventas({ searchParams }: { searchParams: Promise<{ obra?: string; tipo?: string; q?: string }> }) {
   const u = await usuarioActual();
   if (!u) return <PantallaEntrar />;
+  soloEquipo(u);
   const sp = await searchParams;
   const os = await obras();
   const obra = os.find((o) => o.id === sp.obra) ?? os[0];

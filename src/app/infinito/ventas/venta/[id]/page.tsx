@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { usuarioActual, ventaPorId, cuotasDe, cobrosDe } from '@/lib/infinito-servidor';
+import { usuarioActual, ventaPorId, cuotasDe, cobrosDe, soloEquipo } from '@/lib/infinito-servidor';
 import { plata, fecha, hoy, MEDIOS_COBRO } from '@/lib/infinito';
 import { Cabecera, BotonAccion } from '@/components/infinito/Comun';
 import { recordatorio } from '@/components/infinito/Whatsapp';
@@ -13,6 +13,7 @@ export const metadata = META('Venta');
 export default async function Venta({ params }: { params: Promise<{ id: string }> }) {
   const u = await usuarioActual();
   if (!u) return <PantallaEntrar />;
+  soloEquipo(u);
   const v = await ventaPorId((await params).id);
   if (!v) notFound();
   const [cs, cobros] = await Promise.all([cuotasDe(v.id), cobrosDe(v.id)]);

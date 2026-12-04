@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { usuarioActual, unidadPorId, ventaDeUnidad } from '@/lib/infinito-servidor';
+import { usuarioActual, unidadPorId, ventaDeUnidad, soloEquipo } from '@/lib/infinito-servidor';
 import { plata, ESTADOS_UNIDAD, TIPOS_UNIDAD } from '@/lib/infinito';
 import { Cabecera, BotonAccion } from '@/components/infinito/Comun';
 import { Reservar, EditarUnidad } from '@/components/infinito/Acciones';
@@ -13,6 +13,7 @@ export const metadata = META('Unidad');
 export default async function Unidad({ params }: { params: Promise<{ id: string }> }) {
   const u = await usuarioActual();
   if (!u) return <PantallaEntrar />;
+  soloEquipo(u);
   const x = await unidadPorId((await params).id);
   if (!x) notFound();
   if (x.estado === 'vendida') {

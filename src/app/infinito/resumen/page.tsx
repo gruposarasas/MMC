@@ -50,19 +50,25 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
       <section className="inf-bloque">
         <h3>Gastos de la obra</h3>
         <div className="inf-cifras">
-          <Cifra t="Gastado este mes" x={r.gastos.esteMes} />
-          <Cifra t="Gastado en total" x={r.gastos.total} c="fuerte" />
+          <Cifra t="Pagado este mes" x={r.gastos.esteMes} c="ok" />
+          <Cifra t="Pagado en total" x={r.gastos.pagado} c="fuerte" />
+          {r.gastos.pendientes > 0
+            ? <Link href="/infinito/pagar" className="inf-cifra mal"><span>Falta pagar ({r.gastos.pendientes})</span>{dos(r.gastos.aPagar).map((v) => <b key={v}>{v}</b>)}</Link>
+            : <Cifra t="Falta pagar" x={r.gastos.aPagar} c="ok" />}
         </div>
-        <p className="inf-sub" style={{ margin: '10px 0 0' }}>{r.gastos.cantidad} {r.gastos.cantidad === 1 ? 'gasto cargado' : 'gastos cargados'}.</p>
+        <p className="inf-sub" style={{ margin: '10px 0 0' }}>
+          {r.gastos.pagados} {r.gastos.pagados === 1 ? 'pagado' : 'pagados'} · {r.gastos.pendientes} para pagar
+          {r.gastos.sinMonto > 0 && ` (${r.gastos.sinMonto} sin monto todavía)`}.
+        </p>
         {r.gastos.porMes.length > 0 && (
           <>
-            <h4 className="inf-sub-t">Por mes</h4>
+            <h4 className="inf-sub-t">Pagado por mes</h4>
             <ul className="inf-mini">{[...r.gastos.porMes].reverse().map((m) => <li key={m.mes}><span>{MESES[Number(m.mes.slice(5, 7)) - 1]} {m.mes.slice(0, 4)}</span><b>{dos(m.monto).join(' + ')}</b></li>)}</ul>
           </>
         )}
         {r.gastos.porProveedor.length > 0 && (
           <>
-            <h4 className="inf-sub-t">Por proveedor</h4>
+            <h4 className="inf-sub-t">Pagado por proveedor</h4>
             <ul className="inf-mini">{r.gastos.porProveedor.slice(0, 12).map((p) => <li key={p.id}><span>{p.nombre} <small>({p.cantidad})</small></span><b>{dos(p.monto).join(' + ')}</b></li>)}</ul>
           </>
         )}
@@ -76,7 +82,7 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
         </section>
         <section className="inf-bloque">
           <h3>Últimos gastos</h3>
-          {ultimos.length ? <ul className="inf-mini">{ultimos.map((g) => <li key={g.id}><span>{fecha(g.fecha)} · {g.proveedor} · cargó {g.cargo}</span><b>{plata(g.monto, g.moneda)}</b></li>)}</ul> : <p className="inf-vacio">Todavía no hay gastos.</p>}
+          {ultimos.length ? <ul className="inf-mini">{ultimos.map((g) => <li key={g.id}><span>{fecha(g.fecha)} · {g.proveedor || 'Sin proveedor'} · cargó {g.cargo || '—'}</span><b className={g.pagado ? 'ok' : 'mal'}>{g.monto == null ? 'Sin monto' : plata(g.monto, g.moneda)}</b></li>)}</ul> : <p className="inf-vacio">Todavía no hay gastos.</p>}
         </section>
       </div>
     </main>

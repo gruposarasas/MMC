@@ -3,6 +3,7 @@ import { randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual } from 'nod
 import { promisify } from 'node:util';
 import { cache } from 'react';
 import { NextResponse } from 'next/server';
+import { redirect } from 'next/navigation';
 import { db } from './supabase';
 import { leer, COOKIE_INF } from './sesion';
 import { hoy, sumarDias, normalizar, type Moneda, type EstadoUnidad } from './infinito';
@@ -27,7 +28,8 @@ export async function claveCorrecta(clave: string, guardado: string | null) {
 /** Clave nueva de 6 números (fácil de escribir en el celular). */
 export const nuevaClave = () => String(randomInt(100000, 1000000));
 
-export type Usuario = { id: string; nombre: string; rol: 'dueno' | 'admin' };
+export type Rol = 'dueno' | 'admin' | 'carga';
+export type Usuario = { id: string; nombre: string; rol: Rol };
 
 /** Quién está usando la app (cookie "id:versión de la clave"). Una clave nueva corta la sesión. */
 export const usuarioActual = cache(async (): Promise<Usuario | null> => {
@@ -40,17 +42,28 @@ export const usuarioActual = cache(async (): Promise<Usuario | null> => {
   return { id: data.id as string, nombre: data.nombre as string, rol: data.rol as Usuario['rol'] };
 });
 
-/** Para las rutas de la API: el usuario, o la respuesta de error para devolver. */
-export async function exigir(soloDueno = false): Promise<{ u: Usuario; error?: undefined } | { u?: undefined; error: NextResponse }> {
+/**
+ * Para las rutas de la API: el usuario, o la respuesta de error para devolver.
+ * true = solo el dueño. Sin nada = dueño y administración (el rol "carga" solo entra donde se lo nombra).
+ */
+export async function exigir(permitidos: boolean | Rol[] = false): Promise<{ u: Usuario; error?: undefined } | { u?: undefined; error: NextResponse }> {
   const u = await usuarioActual();
   if (!u) return { error: NextResponse.json({ error: 'Tu sesión venció. Volvé a entrar.' }, { status: 401 }) };
-  if (soloDueno && u.rol !== 'dueno') return { error: NextResponse.json({ error: 'Esto lo puede hacer solo el dueño.' }, { status: 403 }) };
+  const roles: Rol[] = permitidos === true ? ['dueno'] : Array.isArray(permitidos) ? permitidos : ['dueno', 'admin'];
+  if (!roles.includes(u.rol)) return { error: NextResponse.json({ error: u.rol === 'carga' ? 'Tu usuario solo carga facturas y remitos.' : 'Esto lo puede hacer solo el dueño.' }, { status: 403 }) };
   return { u };
+}
+
+export const ROLES: Record<Rol, string> = { dueno: 'Dueño', admin: 'Administración', carga: 'Carga de facturas' };
+
+/** Para las páginas de ventas, cobros y demás: el usuario que solo carga facturas vuelve al inicio. */
+export function soloEquipo(u: Usuario) {
+  if (u.rol === 'carga') redirect('/infinito');
 }
 
 export async function usuarios() {
   const { data } = await db().from('inf_usuarios').select('id, nombre, rol, orden, activo, ultimo_ingreso').order('orden');
-  return (data || []) as { id: string; nombre: string; rol: 'dueno' | 'admin'; orden: number; activo: boolean; ultimo_ingreso: string | null }[];
+  return (data || []) as { id: string; nombre: string; rol: Rol; orden: number; activo: boolean; ultimo_ingreso: string | null }[];
 }
 
 // ------------------------------------------------------------ listas
@@ -68,7 +81,7 @@ export async function proveedores(): Promise<Proveedor[]> {
     db().from('inf_gastos').select('proveedor_id').eq('anulado', false).order('created_at', { ascending: false }).limit(3000),
   ]);
   const usos = new Map<string, number>();
-  for (const g of gs || []) usos.set(g.proveedor_id as string, (usos.get(g.proveedor_id as string) || 0) + 1);
+  for (const g of gs || []) if (g.proveedor_id) usos.set(g.proveedor_id as string, (usos.get(g.proveedor_id as string) || 0) + 1);
   return ((ps || []) as Omit<Proveedor, 'usos'>[]).map((p) => ({ ...p, usos: usos.get(p.id) || 0 })).sort((a, b) => b.usos - a.usos || a.nombre.localeCompare(b.nombre));
 }
 
@@ -90,24 +103,28 @@ export async function proveedorPorNombre(nombre: string) {
 
 // ------------------------------------------------------------ gastos
 export type Gasto = {
-  id: string; numero: number; obra_id: string; proveedor_id: string; fecha: string; descripcion: string; moneda: Moneda; monto: number;
-  foto: string | null; foto_tipo: string | null; anulado: boolean; anulado_motivo: string; created_at: string;
-  proveedor: string; obra: string; cargo: string;
+  id: string; numero: number; obra_id: string; proveedor_id: string | null; fecha: string; descripcion: string; moneda: Moneda; monto: number | null;
+  documento: 'factura' | 'remito' | 'gasto'; pagado: boolean; pagado_el: string | null; medio: 'efectivo' | 'transferencia' | 'cheque' | null;
+  foto: string | null; foto_tipo: string | null; anulado: boolean; anulado_motivo: string; created_at: string; cargado_por: string | null;
+  proveedor: string; obra: string; cargo: string; pago: string;
 };
-const COLS_GASTO = 'id, numero, obra_id, proveedor_id, fecha, descripcion, moneda, monto, foto, foto_tipo, anulado, anulado_motivo, created_at, inf_proveedores(nombre), inf_obras(nombre), inf_usuarios!inf_gastos_cargado_por_fkey(nombre)';
+const COLS_GASTO = 'id, numero, obra_id, proveedor_id, fecha, descripcion, moneda, monto, documento, pagado, pagado_el, medio, foto, foto_tipo, anulado, anulado_motivo, created_at, cargado_por, inf_proveedores(nombre), inf_obras(nombre), carga:inf_usuarios!inf_gastos_cargado_por_fkey(nombre), paga:inf_usuarios!inf_gastos_pagado_por_fkey(nombre)';
 
 function armarGasto(g: Record<string, unknown>): Gasto {
   const n = (k: string) => (g[k] as { nombre: string } | null)?.nombre ?? '';
-  return { ...(g as unknown as Gasto), monto: Number(g.monto), proveedor: n('inf_proveedores'), obra: n('inf_obras'), cargo: n('inf_usuarios') };
+  return { ...(g as unknown as Gasto), monto: g.monto == null ? null : Number(g.monto), proveedor: n('inf_proveedores'), obra: n('inf_obras'), cargo: n('carga'), pago: n('paga') };
 }
 
 /** Gastos vigentes (los anulados no), del más nuevo al más viejo. */
-export async function gastos(f: { obra?: string; proveedor?: string; desde?: string; hasta?: string; limite?: number } = {}) {
+export async function gastos(f: { obra?: string; proveedor?: string; desde?: string; hasta?: string; limite?: number; cargadoPor?: string; pagado?: boolean; porPago?: boolean } = {}) {
   let q = db().from('inf_gastos').select(COLS_GASTO).eq('anulado', false);
   if (f.obra) q = q.eq('obra_id', f.obra);
   if (f.proveedor) q = q.eq('proveedor_id', f.proveedor);
+  if (f.cargadoPor) q = q.eq('cargado_por', f.cargadoPor);
+  if (f.pagado !== undefined) q = q.eq('pagado', f.pagado);
   if (f.desde) q = q.gte('fecha', f.desde);
   if (f.hasta) q = q.lte('fecha', f.hasta);
+  if (f.porPago) q = q.order('pagado_el', { ascending: false, nullsFirst: false });
   const { data, error } = await q.order('fecha', { ascending: false }).order('created_at', { ascending: false }).limit(f.limite ?? 500);
   if (error) throw error;
   return (data || []).map(armarGasto);
@@ -246,20 +263,32 @@ export async function resumen(obraId: string) {
     db().from('inf_cuotas').select('venta_id, vence, monto, cobrado, inf_ventas!inner(moneda, anulada, inf_unidades!inner(obra_id))').eq('inf_ventas.anulada', false).eq('inf_ventas.inf_unidades.obra_id', obraId).limit(20000),
     db().from('inf_cobros').select('aplicado, monto, moneda, medio, cheque_estado, cheque_fecha, inf_ventas!inner(moneda, inf_unidades!inner(obra_id))').eq('anulado', false).eq('inf_ventas.inf_unidades.obra_id', obraId).limit(20000),
   ]);
-  // Gastos: total, este mes, por mes (últimos 12) y por proveedor.
+  // Gastos pagados (por la fecha en que se pagaron): este mes, total, por mes (últimos 12) y por proveedor.
+  // Lo que falta pagar va aparte, en rojo.
   const h = hoy();
   const mes = h.slice(0, 7);
-  const total = cero(), esteMes = cero();
+  const esteMes = cero(), pagado = cero(), aPagar = cero();
+  let sinMonto = 0, pendientes = 0, pagados = 0;
   const porMes = new Map<string, PorMoneda>();
   const porProveedor = new Map<string, { id: string; nombre: string; cantidad: number; monto: PorMoneda }>();
   for (const g of gs) {
-    total[g.moneda] += g.monto;
-    if (g.fecha.startsWith(mes)) esteMes[g.moneda] += g.monto;
-    const m = g.fecha.slice(0, 7);
+    if (!g.pagado) {
+      pendientes++;
+      if (g.monto == null) sinMonto++;
+      else aPagar[g.moneda] += g.monto;
+      continue;
+    }
+    if (g.monto == null) continue;
+    pagados++;
+    const cuando = g.pagado_el ?? g.fecha;
+    pagado[g.moneda] += g.monto;
+    if (cuando.startsWith(mes)) esteMes[g.moneda] += g.monto;
+    const m = cuando.slice(0, 7);
     if (!porMes.has(m)) porMes.set(m, cero());
     porMes.get(m)![g.moneda] += g.monto;
-    if (!porProveedor.has(g.proveedor_id)) porProveedor.set(g.proveedor_id, { id: g.proveedor_id, nombre: g.proveedor, cantidad: 0, monto: cero() });
-    const p = porProveedor.get(g.proveedor_id)!;
+    const pid = g.proveedor_id ?? 'sin';
+    if (!porProveedor.has(pid)) porProveedor.set(pid, { id: pid, nombre: g.proveedor || 'Sin proveedor', cantidad: 0, monto: cero() });
+    const p = porProveedor.get(pid)!;
     p.cantidad++;
     p.monto[g.moneda] += g.monto;
   }
@@ -285,14 +314,19 @@ export async function resumen(obraId: string) {
   for (const c of (cobros || []) as unknown as { monto: number; moneda: Moneda; medio: string; cheque_estado: string | null }[]) if (c.medio === 'cheque' && c.cheque_estado === 'en_cartera') cartera[c.moneda] += Number(c.monto);
   const estados = { disponible: 0, reservada: 0, vendida: 0 } as Record<EstadoUnidad, number>;
   for (const u of us) estados[u.estado]++;
-  return { gastos: { total, esteMes, cantidad: gs.length, porMes: gastosPorMes, porProveedor: gastosPorProveedor }, vendido, cobrado, porCobrar, vencido, cartera, estados, unidades: us.length, ventas: deObra.length };
+  return { gastos: { esteMes, pagado, aPagar, pendientes, pagados, sinMonto, porMes: gastosPorMes, porProveedor: gastosPorProveedor }, vendido, cobrado, porCobrar, vencido, cartera, estados, unidades: us.length, ventas: deObra.length };
 }
 
 /** Avisos de la pantalla de inicio. */
 export async function avisos() {
   const h = hoy();
-  const [pend, cheques] = await Promise.all([cuotasPendientes(7), chequesEnCartera()]);
+  const [pend, cheques, aPagar] = await Promise.all([
+    cuotasPendientes(7),
+    chequesEnCartera(),
+    db().from('inf_gastos').select('id', { count: 'exact', head: true }).eq('anulado', false).eq('pagado', false),
+  ]);
   return {
+    aPagar: aPagar.count ?? 0,
     vencidas: pend.filter((c) => c.vence < h).length,
     vencenPronto: pend.filter((c) => c.vence >= h).length,
     chequesSemana: cheques.filter((c) => (c.cheque_fecha ?? '') <= sumarDias(h, 7)).length,

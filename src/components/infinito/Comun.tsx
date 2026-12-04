@@ -69,7 +69,7 @@ export function Entrar({ usuarios }: { usuarios: { id: string; nombre: string; r
             {usuarios.map((u) => (
               <button key={u.id} type="button" className="inf-usuario" onClick={() => setQuien(u)}>
                 <span className="inf-avatar" aria-hidden="true">{iniciales(u.nombre)}</span>
-                <span className="inf-opcion-t">{u.nombre}<small>{u.rol === 'dueno' ? 'Dueño' : 'Administración'}</small></span>
+                <span className="inf-opcion-t">{u.nombre}<small>{u.rol === 'dueno' ? 'Dueño' : u.rol === 'carga' ? 'Carga de facturas y remitos' : 'Administración'}</small></span>
                 <Icono n="derecha" />
               </button>
             ))}

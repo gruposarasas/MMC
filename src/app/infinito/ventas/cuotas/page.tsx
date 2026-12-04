@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { usuarioActual, cuotasPendientes } from '@/lib/infinito-servidor';
+import { usuarioActual, cuotasPendientes, soloEquipo } from '@/lib/infinito-servidor';
 import { plata, fecha, hoy } from '@/lib/infinito';
 import { Cabecera } from '@/components/infinito/Comun';
 import { recordatorio } from '@/components/infinito/Whatsapp';
@@ -11,6 +11,7 @@ export const metadata = META('Cuotas a cobrar');
 export default async function Cuotas() {
   const u = await usuarioActual();
   if (!u) return <PantallaEntrar />;
+  soloEquipo(u);
   const h = hoy();
   const cs = await cuotasPendientes(30);
   const grupos = [

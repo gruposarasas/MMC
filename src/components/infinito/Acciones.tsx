@@ -54,7 +54,7 @@ export function Usuario({ u }: { u: { id: string; nombre: string; rol: string } 
     <li className="inf-fila">
       <div className="inf-fila-t">
         <input className="inf-input chico" value={nombre} onChange={(e) => setNombre(e.target.value.slice(0, 40))} aria-label="Nombre" />
-        <small>{u.rol === 'dueno' ? 'Dueño: ve todo' : 'Administrador: carga compras, ventas y cobros'}</small>
+        <small>{u.rol === 'dueno' ? 'Dueño: ve todo y paga' : u.rol === 'carga' ? 'Solo carga facturas y remitos (le llegan al dueño para pagar)' : 'Administración: carga gastos, ventas y cobros'}</small>
         {clave && <p className="inf-clave">Clave nueva: <b>{clave}</b> <small>(anotala: no se vuelve a mostrar)</small></p>}
       </div>
       <div className="inf-fila-a">

@@ -371,3 +371,52 @@ a.inf-tarjeta:hover{border-color:var(--linea2)}
 .inf-total-mes span{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
 .inf-total-mes div{display:flex;flex-direction:column;align-items:flex-end}
 .inf-total-mes b{font-size:21px;letter-spacing:-.015em;white-space:nowrap}
+
+/* pagar: rojo lo que falta pagar, verde lo pagado */
+.inf-tarjeta.rojo{border-color:#EBCDC8;background:#FFFBFA;box-shadow:inset 4px 0 0 var(--mal)}
+.inf-tarjeta.verde{box-shadow:inset 4px 0 0 var(--ok)}
+.inf-tarjeta.rojo .inf-tarjeta-m b{color:var(--mal)}
+.inf-tarjeta.verde .inf-tarjeta-m b{color:var(--ok)}
+.inf-tarjeta-m em.mal{background:var(--malf);color:var(--mal)}
+.inf-tarjeta-foto{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--linea);background:var(--crema)}
+.inf-falta{color:var(--mal);font-style:italic;font-weight:600}
+.inf-tarjeta-t small.inf-pagado-el{color:var(--ok);font-weight:600}
+.inf-total-mes.mal{margin-top:10px;background:var(--malf);border-color:#EBCDC8;color:var(--mal);text-decoration:none}
+.inf-total-mes.mal span{color:var(--mal)}
+.inf-total-mes.mal div{margin-left:auto}
+.inf-total-mes.mal>.inf-ico{width:20px;height:20px}
+.inf-mes.mal span{color:var(--mal)}
+.inf-mes.ok span{color:var(--ok)}
+.inf-banda{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:14px;font-size:17px;line-height:1.35}
+.inf-banda .inf-ico{width:26px;height:26px}
+.inf-banda b{font-size:19px;margin-right:4px}
+.inf-banda.rojo{background:var(--malf);color:var(--mal);border:1px solid #EBCDC8}
+.inf-banda.verde{background:var(--okf);color:var(--ok);border:1px solid #CFE2D5}
+.inf-pagar{margin-top:16px;background:var(--sup);border:1.5px solid var(--mal);border-radius:20px;padding:18px;box-shadow:var(--sombra)}
+.inf-pagar h2{color:var(--mal)}
+.inf-pagar .inf-btn{margin-top:20px}
+.inf-pagar-monto{font-size:26px!important;font-weight:800!important;letter-spacing:-.02em}
+.inf-btn.verde{background:var(--ok);border-color:var(--ok)}
+.inf-btn.verde:hover{background:#255A41}
+.inf-btn.verde:disabled{background:#B9B4AA;border-color:#B9B4AA}
+.inf-pie-acciones{display:flex;flex-direction:column;align-items:center;gap:6px}
+.inf-mini li b.ok{color:var(--ok)}
+.inf-mini li b.mal{color:var(--mal)}
+a.inf-cifra{text-decoration:none;color:inherit;display:block}
+.inf-separador{display:flex;align-items:center;gap:12px;margin:22px 0 4px;color:var(--g);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.inf-separador::before,.inf-separador::after{content:'';flex:1;height:1px;background:var(--linea)}
+.inf-camara{margin-top:4px}
+/* inicio: menú de 4 y aviso rojo en Pagar */
+.inf-menu-ico{position:relative}
+.inf-menu-ico em{position:absolute;top:-7px;right:-9px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--mal);color:#fff;font-style:normal;font-size:13.5px;font-weight:800;display:grid;place-items:center;border:2px solid var(--sup)}
+.inf-menu-i.rojo{border-color:#EBCDC8}
+.inf-menu-i.rojo .inf-menu-ico{background:var(--malf);color:var(--mal)}
+.inf-menu-i.rojo small{color:var(--mal);font-weight:600}
+/* inicio de carga (Diego): dos botones grandes */
+.inf-carga{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:672px;margin:-50px auto 0;padding:0 16px}
+.inf-carga-i{display:flex;flex-direction:column;gap:4px;min-height:160px;padding:18px 16px;border-radius:18px;background:var(--negro);color:#fff;text-decoration:none;box-shadow:var(--sombra);border:1px solid var(--negro)}
+.inf-carga-i .inf-menu-ico{background:rgba(255,255,255,.1);color:var(--arena);margin-bottom:auto}
+.inf-carga-i b{font-size:20px;margin-top:14px;letter-spacing:-.01em}
+.inf-carga-i small{color:#BDB6A8;font-size:14.5px}
+.inf-carga+.inf-avisos .inf-tarjetas{margin-top:0}
+.inf-nowrap{white-space:nowrap}
