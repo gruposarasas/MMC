@@ -45,7 +45,7 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<{
           </ul>
         ) : <p className="inf-vacio">No encontramos ventas con “{sp.q}”.</p>
       )}
-      <h2 className="inf-h2">{obra.nombre}</h2>
+      <h2 className="inf-h2 inf-obra">{obra.nombre}</h2>
       {tipos.length > 1 && (
         <nav className="inf-chips" aria-label="Tipo">
           <Link href={base({})} className={!tipo ? 'on' : ''}>Todo ({us.length})</Link>

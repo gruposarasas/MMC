@@ -30,7 +30,7 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
     <main className="inf-pagina">
       <Cabecera titulo="Resumen" icono="📊" />
       {os.length > 1 && <nav className="inf-pestanas">{os.map((o) => <Link key={o.id} href={`/infinito/resumen?obra=${o.id}`} className={o.id === obra.id ? 'on' : ''}>{o.nombre}</Link>)}</nav>}
-      <h2 className="inf-h2">{obra.nombre}</h2>
+      <h2 className="inf-h2 inf-obra">{obra.nombre}</h2>
 
       <section className="inf-bloque">
         <h3>🏡 Ventas</h3>

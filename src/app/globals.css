@@ -961,10 +961,10 @@ body:has(.vp) .firma a{color:#8B7851}
   .vp-stats.chicas{grid-template-columns:1fr}
   .vp-voucher-previa.a4 .vp-voucher{zoom:.42}
 }
-/* ---------- Infinito Desarrollos (/infinito): letra grande, botones altos y pocos pasos. Colores provisorios hasta tener la marca. ---------- */
-body:has(.inf){background:#F3F1EC}
+/* ---------- Infinito Desarrollos (/infinito): letra grande, botones altos y pocos pasos. Colores de la marca: taupe, arena y crema. ---------- */
+body:has(.inf){background:#F2EFE8}
 body:has(.inf) .firma{background:transparent;color:#7A838C}
-.inf{--o:#1F2B36;--o2:#2E3D4B;--a:#C58A3E;--a2:#A5712C;--f:#F3F1EC;--s:#fff;--t:#1E2731;--g:#56616C;--l:#D9D4CA;--ok:#2B7A4B;--okf:#E2F1E7;--mal:#B0342C;--malf:#FBE8E5;--am:#8F6211;--amf:#FBEFD6;
+.inf{--o:#3A362E;--o2:#585448;--a:#D0C4AC;--a2:#6B5F48;--f:#F2EFE8;--s:#fff;--t:#2A2620;--g:#625B4F;--l:#DAD3C4;--ok:#2B7A4B;--okf:#E2F1E7;--mal:#B0342C;--malf:#FBE8E5;--am:#8F6211;--amf:#FBEFD6;
   font-size:19px;line-height:1.4;color:var(--t);font-family:'Poppins',system-ui,sans-serif}
 .inf *{box-sizing:border-box}
 .inf :focus-visible{outline:3px solid var(--a);outline-offset:3px}
@@ -1014,7 +1014,7 @@ textarea.inf-input{min-height:120px;resize:vertical}
 .inf-opcion>span:first-child{font-size:28px;line-height:1;min-width:34px;text-align:center}
 .inf-opcion-t{display:flex;flex-direction:column}
 .inf-opcion-t small{font-weight:400;color:var(--g);font-size:16px}
-.inf-opcion.on{border-color:var(--o);background:#EEF1F4;box-shadow:inset 0 0 0 2px var(--o)}
+.inf-opcion.on{border-color:var(--o);background:#ECE7DD;box-shadow:inset 0 0 0 2px var(--o)}
 .inf-opcion.nuevo{border-style:dashed;color:var(--a2)}
 /* pasos */
 .inf-paso{background:var(--s);border-radius:22px;padding:20px 18px 18px;box-shadow:0 2px 0 var(--l)}
@@ -1032,7 +1032,7 @@ textarea.inf-input{min-height:120px;resize:vertical}
 .inf-cheque label,.inf-mas label{display:block;font-size:17px;font-weight:600}
 .inf-cheque input,.inf-mas input{display:block;width:100%;margin-top:4px;min-height:52px;padding:10px 14px;border:2px solid #B9B3A7;border-radius:12px;font-size:20px;font-family:inherit;background:#fff}
 .inf-foto{text-align:center}
-.inf-camara{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 16px;border:3px dashed var(--a);border-radius:20px;background:#FBF6EE;cursor:pointer}
+.inf-camara{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 16px;border:3px dashed var(--o2);border-radius:20px;background:#F7F4EE;cursor:pointer}
 .inf-camara span{font-size:56px;line-height:1}
 .inf-camara b{font-size:22px}
 .inf-camara small{color:var(--g)}
@@ -1058,7 +1058,7 @@ textarea.inf-input{min-height:120px;resize:vertical}
 .inf-interes{display:grid;grid-template-columns:110px auto 1fr;gap:10px;align-items:center}
 .inf-interes>span{font-size:24px;font-weight:700}
 .inf-interes .inf-opcion{min-height:58px;font-size:18px;justify-content:center}
-.inf-plan{margin:16px 0 0;background:#EEF1F4;border-radius:16px;padding:14px 16px;display:grid;gap:4px}
+.inf-plan{margin:16px 0 0;background:#ECE7DD;border-radius:16px;padding:14px 16px;display:grid;gap:4px}
 .inf-plan b{font-size:24px}
 .inf-plan span{color:var(--g);font-size:17px}
 .inf-caja{background:#F6F4EF;border-radius:18px;padding:14px;display:grid;gap:10px}
@@ -1069,9 +1069,9 @@ textarea.inf-input{min-height:120px;resize:vertical}
 .inf-hola{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .inf-salir{border:2px solid var(--l);background:#fff;border-radius:12px;padding:10px 16px;font-size:17px;font-weight:700;color:var(--g);cursor:pointer;font-family:inherit}
 .inf-menu{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 24px}
-.inf-boton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:16px 10px;border-radius:22px;background:var(--o);color:#fff;text-decoration:none;font-size:23px;font-weight:700;text-align:center;line-height:1.15}
+.inf-boton{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:16px 10px;border-radius:22px;background:var(--o2);color:#fff;text-decoration:none;font-size:23px;font-weight:700;text-align:center;line-height:1.15}
 .inf-boton span{font-size:50px;line-height:1}
-.inf-boton.claro{background:#fff;color:var(--o);border:3px solid var(--o)}
+.inf-boton.claro{background:#fff;color:var(--o);border:3px solid var(--o2)}
 .inf-avisos{display:grid;gap:10px}
 .inf-aviso{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-radius:16px;background:var(--amf);color:#5E3F05;font-weight:700;font-size:19px;text-decoration:none;border-left:8px solid #D29A2B}
 .inf-aviso.mal{background:var(--malf);color:#7C1E17;border-left-color:var(--mal)}
@@ -1118,7 +1118,7 @@ textarea.inf-input{min-height:120px;resize:vertical}
 .inf-leyenda i{width:22px;height:22px;border-radius:6px;display:inline-block}
 .inf-leyenda i.disponible,.inf-unidad.disponible{background:#DDEFE2;border:2px solid #2B7A4B}
 .inf-leyenda i.reservada,.inf-unidad.reservada{background:#FBE7B8;border:2px solid #A87412}
-.inf-leyenda i.vendida,.inf-unidad.vendida{background:#3A4754;border:2px solid #1F2B36}
+.inf-leyenda i.vendida,.inf-unidad.vendida{background:#585448;border:2px solid #3A362E}
 .inf-mapa-bloque h3{margin:14px 0 8px}
 .inf-mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
 .inf-unidad{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:10px;font-size:18px;font-weight:800;color:#163A24;text-decoration:none}
@@ -1127,7 +1127,7 @@ textarea.inf-input{min-height:120px;resize:vertical}
 .inf-estado{display:inline-block;margin:0 0 12px;padding:8px 18px;border-radius:999px;font-size:19px;font-weight:800}
 .inf-estado.disponible{background:#DDEFE2;color:#1F5F39}
 .inf-estado.reservada{background:#FBE7B8;color:#6A4708}
-.inf-estado.vendida{background:#E4E8EC;color:var(--o)}
+.inf-estado.vendida{background:#E6E1D8;color:var(--o)}
 .inf-numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
 .inf-numeros div{background:#fff;border-radius:16px;padding:12px;border:2px solid #E7E2D8}
 .inf-numeros span{display:block;font-size:15px;color:var(--g);font-weight:600}
@@ -1150,7 +1150,7 @@ textarea.inf-input{min-height:120px;resize:vertical}
 .inf-cuotas .parcial .e{color:var(--am)}
 /* resumen y ajustes */
 .inf-bloque{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;border:2px solid #E7E2D8}
-.inf-avance{height:20px;background:#E9EDF0;border-radius:999px;overflow:hidden;margin:6px 0}
+.inf-avance{height:20px;background:#E6E0D4;border-radius:999px;overflow:hidden;margin:6px 0}
 .inf-avance i{display:block;height:100%;background:var(--o);border-radius:999px}
 .inf-cifras{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .inf-cifra{background:#F8F6F2;border-radius:14px;padding:12px 14px}
@@ -1198,7 +1198,7 @@ textarea.inf-input{min-height:120px;resize:vertical}
 .inf-agregar>*{min-width:0}
 .inf-plata input:focus-visible{outline:none}
 .inf-cifra b{white-space:nowrap}
-body:has(.inf) .firma a{color:#A5712C}
+body:has(.inf) .firma a{color:#6B5F48}
 @media (max-width:520px){
   .inf-cifras{grid-template-columns:1fr;gap:8px}
   .inf-cifra{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
@@ -1207,3 +1207,35 @@ body:has(.inf) .firma a{color:#A5712C}
 }
 .inf-caja,.inf-opciones,.inf-lista-gran,.inf-paso-botones,.inf-cheque,.inf-tarjetas,.inf-filas,.inf-fila,.inf-acciones,.inf-avisos,.inf-dos-col{grid-template-columns:minmax(0,1fr)}
 @media (min-width:760px){.inf-dos-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* marca de Infinito */
+.inf .inf-input:focus,.inf .inf-plata:focus-within{border-color:var(--o2)}
+.inf :focus-visible{outline-color:#8C7B57}
+.inf-paso-n{color:var(--a2)}
+.inf-wm{display:inline-flex;flex-direction:column;align-items:center;gap:10px;line-height:1}
+.inf-wm-p{display:inline-flex;align-items:center;font-family:'Oswald','Bebas Neue','Arial Narrow',sans-serif;font-weight:500;font-size:44px;letter-spacing:.42em;margin-right:-.42em}
+.inf-wm-n{height:.74em;width:auto;margin:0 .36em 0 -.06em}
+.inf-wm-d{font-family:'Poppins',sans-serif;font-weight:500;font-size:13px;letter-spacing:.62em;margin-right:-.62em}
+.inf-wm.claro{color:#EEEDE8}
+.inf-wm.claro .inf-wm-d{color:#D0C4AC}
+.inf-wm.oscuro{color:var(--o)}
+.inf-wm.oscuro .inf-wm-d{color:var(--a2)}
+.inf-wm.chica .inf-wm-p{font-size:26px}
+.inf-obra{font-family:'Cinzel',Georgia,serif;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+/* ingreso oscuro, como las publicaciones */
+body:has(.inf-entrar){background:#22201C}
+body:has(.inf-entrar) .firma{color:#8E887A}
+body:has(.inf-entrar) .firma a{color:#D0C4AC}
+.inf-entrar{color:#EEEDE8;padding-top:44px}
+.inf-entrar h1{color:#EEEDE8}
+.inf-entrar .inf-sub{color:#BDB6A6}
+.inf-entrar .inf-opcion{background:#2F2C27;border-color:#4A463D;color:#EEEDE8}
+.inf-entrar .inf-opcion.on,.inf-entrar .inf-opcion:hover{border-color:#D0C4AC}
+.inf-entrar .inf-puntos i{border-color:#D0C4AC}
+.inf-entrar .inf-puntos i.on{background:#D0C4AC}
+.inf-entrar .inf-teclado button{background:#2F2C27;border-color:#4A463D;color:#EEEDE8}
+.inf-entrar .inf-teclado button:active{background:#D0C4AC;color:#22201C}
+.inf-entrar .inf-link{color:#D0C4AC}
+.inf-entrar :focus-visible{outline-color:#D0C4AC}
+.inf-hola .inf-wm{align-items:flex-start}
+@media (max-width:380px){.inf-wm-p{font-size:36px}.inf-wm.chica .inf-wm-p{font-size:23px}}

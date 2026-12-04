@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { usuarioActual, avisos } from '@/lib/infinito-servidor';
 import { Salir } from '@/components/infinito/Comun';
+import { Marca } from '@/components/infinito/Logo';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ export default async function Inicio() {
   return (
     <main className="inf-inicio">
       <header className="inf-hola">
-        <div className="inf-marca chica"><span className="inf-infinito" aria-hidden="true">∞</span><b>Infinito</b></div>
+        <Marca tono="oscuro" chica />
         <Salir />
       </header>
       <h1>Hola, {u.nombre}</h1>

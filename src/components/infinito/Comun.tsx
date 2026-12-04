@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from '../Toast';
+import { Marca } from './Logo';
 
 /** POST con JSON. Devuelve la respuesta o null (y muestra el error). */
 export async function enviar(url: string, cuerpo?: object | FormData): Promise<Record<string, unknown> | null> {
@@ -53,7 +54,7 @@ export function Entrar({ usuarios }: { usuarios: { id: string; nombre: string; r
   };
   return (
     <main className="inf-entrar">
-      <div className="inf-marca"><span className="inf-infinito" aria-hidden="true">∞</span><b>Infinito</b><small>Desarrollos</small></div>
+      <Marca tono="claro" />
       {!quien ? (
         <>
           <h1>¿Quién sos?</h1>

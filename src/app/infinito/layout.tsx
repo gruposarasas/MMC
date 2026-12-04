@@ -8,8 +8,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: { icon: '/infinito/icono.svg', apple: '/infinito/icono-180.png' },
 };
-export const viewport: Viewport = { themeColor: '#1F2B36' };
+export const viewport: Viewport = { themeColor: '#585448' };
 
 export default function LayoutInfinito({ children }: { children: React.ReactNode }) {
-  return <div className="inf">{children}</div>;
+  return (
+    <div className="inf">
+      {/* Oswald: la palabra INFINITO. Cinzel: el nombre de los barrios, como “ALTO OZAMIS” en las publicaciones. */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Oswald:wght@500&display=swap" precedence="default" />
+      {children}
+    </div>
+  );
 }
