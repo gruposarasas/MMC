@@ -18,7 +18,7 @@ export default async function CobrarVenta({ params }: { params: Promise<{ id: st
   if (v.anulada || deuda <= 0.009) redirect(`/infinito/ventas/venta/${v.id}`);
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Registrar cobro" volver={`/infinito/ventas/venta/${v.id}`} icono="💰" />
+      <Cabecera titulo="Registrar cobro" volver={`/infinito/ventas/venta/${v.id}`} />
       <Cobrar venta={v.id} monedaVenta={v.moneda} comprador={v.comprador} unidad={v.unidad} pendientes={pendientes} deuda={Math.round(deuda * 100) / 100} />
     </main>
   );

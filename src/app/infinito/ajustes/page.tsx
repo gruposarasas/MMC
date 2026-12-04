@@ -21,7 +21,7 @@ export default async function Ajustes() {
   }));
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Ajustes" icono="⚙️" />
+      <Cabecera titulo="Ajustes" />
       <section className="inf-bloque">
         <h3>Usuarios y claves</h3>
         <p className="inf-sub">Cada uno entra tocando su nombre y con su clave de 6 números. Si alguien se olvida la clave, dale una nueva.</p>
@@ -36,7 +36,7 @@ export default async function Ajustes() {
       ))}
       <section className="inf-bloque">
         <h3>Obras</h3>
-        <ul className="inf-mini">{os.map((o) => <li key={o.id}><span>🏗️ {o.nombre}</span></li>)}</ul>
+        <ul className="inf-mini">{os.map((o) => <li key={o.id}><span>{o.nombre}</span></li>)}</ul>
         <NuevaObra />
       </section>
     </main>

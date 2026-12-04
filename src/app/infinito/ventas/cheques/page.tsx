@@ -15,7 +15,7 @@ export default async function Cheques() {
   const h = hoy(), semana = sumarDias(h, 7);
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Cheques en cartera" volver="/infinito/ventas" icono="🧾" />
+      <Cabecera titulo="Cheques en cartera" volver="/infinito/ventas" />
       <p className="inf-sub">Cheques que te dieron los compradores y todavía no depositaste. Cuando lo deposites, tocá “Depositado”. Si lo rechaza el banco, tocá “Rechazado”: la cuota vuelve a deberse.</p>
       {cs.length ? (
         <ul className="inf-tarjetas">

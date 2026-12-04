@@ -3,6 +3,7 @@ import { usuarioActual, obras, unidades, ventas } from '@/lib/infinito-servidor'
 import { normalizar, ESTADOS_UNIDAD, TIPOS_UNIDAD, type EstadoUnidad } from '@/lib/infinito';
 import { Cabecera } from '@/components/infinito/Comun';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
+import { Icono } from '@/components/infinito/Iconos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = META('Ventas');
@@ -25,23 +26,23 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<{
   const base = (x: Record<string, string>) => `/infinito/ventas?${new URLSearchParams({ ...(os.length > 1 ? { obra: obra.id } : {}), ...x })}`;
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Ventas" icono="🏡" />
+      <Cabecera titulo="Ventas" />
       {os.length > 1 && (
         <nav className="inf-pestanas" aria-label="Obra">{os.map((o) => <Link key={o.id} href={`/infinito/ventas?obra=${o.id}`} className={o.id === obra.id ? 'on' : ''}>{o.nombre}</Link>)}</nav>
       )}
       <div className="inf-dos">
-        <Link href="/infinito/ventas/cuotas" className="inf-boton"><span aria-hidden="true">📅</span>Cuotas a cobrar</Link>
-        <Link href="/infinito/ventas/cheques" className="inf-boton claro"><span aria-hidden="true">🧾</span>Cheques</Link>
+        <Link href="/infinito/ventas/cuotas" className="inf-boton"><span className="inf-boton-i"><Icono n="calendario" /></span>Cuotas a cobrar</Link>
+        <Link href="/infinito/ventas/cheques" className="inf-boton claro"><span className="inf-boton-i"><Icono n="cheque" /></span>Cheques</Link>
       </div>
       <form className="inf-buscar" action="/infinito/ventas">
         {os.length > 1 && <input type="hidden" name="obra" value={obra.id} />}
-        <input className="inf-input" name="q" defaultValue={sp.q} placeholder="Buscar comprador o número de lote" aria-label="Buscar" />
+        <input className="inf-input" name="q" defaultValue={sp.q} placeholder="Comprador o N° de lote" aria-label="Buscar" />
         <button type="submit" className="inf-btn chico">Buscar</button>
       </form>
       {q && (
         encontradas.length ? (
           <ul className="inf-tarjetas">
-            {encontradas.map((v) => <li key={v.id}><Link href={`/infinito/ventas/venta/${v.id}`} className="inf-tarjeta"><span className="inf-tarjeta-i" aria-hidden="true">🏡</span><span className="inf-tarjeta-t"><b>{v.comprador}</b><small>{v.unidad}</small></span><span aria-hidden="true">›</span></Link></li>)}
+            {encontradas.map((v) => <li key={v.id}><Link href={`/infinito/ventas/venta/${v.id}`} className="inf-tarjeta"><span className="inf-tarjeta-i"><Icono n="ventas" /></span><span className="inf-tarjeta-t"><b>{v.comprador}</b><small>{v.unidad}</small></span><Icono n="derecha" /></Link></li>)}
           </ul>
         ) : <p className="inf-vacio">No encontramos ventas con “{sp.q}”.</p>
       )}

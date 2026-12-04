@@ -3,11 +3,12 @@ import { usuarioActual, compras } from '@/lib/infinito-servidor';
 import { plata, fecha, TIPOS_COMPRA, MEDIOS } from '@/lib/infinito';
 import { Cabecera } from '@/components/infinito/Comun';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
+import { Icono } from '@/components/infinito/Iconos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = META('Compras');
 
-const VER = { ultimas: 'Últimas cargas', apagar: 'A pagar', remitos: 'Remitos sin factura' } as const;
+const VER = { ultimas: 'Últimas', apagar: 'A pagar', remitos: 'Sin factura' } as const;
 
 export default async function Compras({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
   const u = await usuarioActual();
@@ -23,10 +24,10 @@ export default async function Compras({ searchParams }: { searchParams: Promise<
   const deuda = (aPagar ?? (ver === 'apagar' ? lista : [])).reduce((s, c) => ({ ...s, [c.moneda]: s[c.moneda] + (c.monto ?? 0) }), { ARS: 0, USD: 0 });
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Compras" icono="🧾" />
+      <Cabecera titulo="Compras" />
       <div className="inf-dos">
-        <Link href="/infinito/compras/cargar?doc=factura" className="inf-boton"><span aria-hidden="true">🧾</span>Cargar factura</Link>
-        <Link href="/infinito/compras/cargar?doc=remito" className="inf-boton claro"><span aria-hidden="true">🚚</span>Cargar remito</Link>
+        <Link href="/infinito/compras/cargar?doc=factura" className="inf-boton"><span className="inf-boton-i"><Icono n="factura" /></span>Cargar factura</Link>
+        <Link href="/infinito/compras/cargar?doc=remito" className="inf-boton claro"><span className="inf-boton-i"><Icono n="remito" /></span>Cargar remito</Link>
       </div>
       <nav className="inf-pestanas" aria-label="Ver">
         {(Object.keys(VER) as (keyof typeof VER)[]).map((k) => (
@@ -41,7 +42,7 @@ export default async function Compras({ searchParams }: { searchParams: Promise<
           {lista.map((c) => (
             <li key={c.id}>
               <Link href={`/infinito/compras/${c.id}`} className="inf-tarjeta">
-                <span className="inf-tarjeta-i" aria-hidden="true">{c.documento === 'remito' ? '🚚' : c.documento === 'pago' ? '👷' : TIPOS_COMPRA[c.tipo].icono}</span>
+                <span className="inf-tarjeta-i"><Icono n={c.documento === 'remito' ? 'remito' : c.documento === 'pago' ? 'persona' : TIPOS_COMPRA[c.tipo].icono} /></span>
                 <span className="inf-tarjeta-t">
                   <b>{c.documento === 'pago' ? c.persona : c.proveedor}</b>
                   <small>{c.documento === 'remito' ? `Remito · ${c.detalle}` : c.documento === 'pago' ? `Pago de mano de obra${c.detalle ? ` · ${c.detalle}` : ''}` : `${TIPOS_COMPRA[c.tipo].nombre}${c.detalle ? ` · ${c.detalle}` : ''}`}</small>

@@ -13,7 +13,7 @@ export default async function Persona({ searchParams }: { searchParams: Promise<
   const p = id ? (await personal(true)).find((x) => x.id === id) : undefined;
   return (
     <main className="inf-pagina">
-      <Cabecera titulo={p ? p.nombre : 'Agregar persona'} volver="/infinito/mano-de-obra" icono="👷" />
+      <Cabecera titulo={p ? p.nombre : 'Agregar persona'} volver="/infinito/mano-de-obra" />
       <FormPersona p={p} />
       {p && <p className="inf-pie"><BotonAccion url="/api/inf/personal" cuerpo={{ id: p.id, accion: p.activo ? 'baja' : 'alta' }} texto={p.activo ? 'Ya no trabaja con nosotros' : 'Volver a la lista'} pregunta={p.activo ? `¿Sacar a ${p.nombre} de la lista? Sus pagos quedan guardados.` : undefined} ok="Listo." clase="inf-link peligro" /></p>}
     </main>

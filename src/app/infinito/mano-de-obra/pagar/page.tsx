@@ -12,7 +12,7 @@ export default async function Pagar({ searchParams }: { searchParams: Promise<{ 
   const [ps, os] = await Promise.all([personal(), obras()]);
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Pagar mano de obra" volver="/infinito/mano-de-obra" icono="💵" />
+      <Cabecera titulo="Pagar mano de obra" volver="/infinito/mano-de-obra" />
       <PagarPersona personas={ps} obras={os} inicial={(await searchParams).persona} />
     </main>
   );

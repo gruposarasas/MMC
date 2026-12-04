@@ -5,6 +5,7 @@ import { plata, ESTADOS_UNIDAD, TIPOS_UNIDAD } from '@/lib/infinito';
 import { Cabecera, BotonAccion } from '@/components/infinito/Comun';
 import { Reservar, EditarUnidad } from '@/components/infinito/Acciones';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
+import { Icono } from '@/components/infinito/Iconos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = META('Unidad');
@@ -20,7 +21,7 @@ export default async function Unidad({ params }: { params: Promise<{ id: string 
   }
   return (
     <main className="inf-pagina">
-      <Cabecera titulo={x.nombre} volver="/infinito/ventas" icono="🏡" />
+      <Cabecera titulo={x.nombre} volver="/infinito/ventas" />
       <p className={`inf-estado ${x.estado}`}>{ESTADOS_UNIDAD[x.estado]}</p>
       <dl className="inf-resumen">
         <div><dt>Tipo</dt><dd>{TIPOS_UNIDAD[x.tipo]?.uno ?? x.tipo}</dd></div>
@@ -31,7 +32,7 @@ export default async function Unidad({ params }: { params: Promise<{ id: string 
         {x.notas && <div><dt>Notas</dt><dd>{x.notas}</dd></div>}
       </dl>
       <div className="inf-acciones">
-        <Link href={`/infinito/ventas/unidad/${x.id}/vender`} className="inf-btn">🤝 Vender</Link>
+        <Link href={`/infinito/ventas/unidad/${x.id}/vender`} className="inf-btn"><Icono n="llave" />Vender</Link>
         {x.estado === 'disponible' && <Reservar id={x.id} />}
         {x.estado === 'reservada' && <BotonAccion url="/api/inf/unidad" cuerpo={{ id: x.id, accion: 'liberar' }} texto="Sacar la reserva" pregunta="¿Sacar la reserva? La unidad vuelve a estar disponible." ok="Reserva sacada." />}
         {u.rol === 'dueno' && <EditarUnidad u={{ id: x.id, nombre: x.nombre, m2: x.m2, precio: x.precio, moneda: x.moneda, notas: x.notas }} />}

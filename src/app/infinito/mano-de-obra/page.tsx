@@ -3,6 +3,7 @@ import { usuarioActual, personal, compras } from '@/lib/infinito-servidor';
 import { plata, fecha, MEDIOS } from '@/lib/infinito';
 import { Cabecera } from '@/components/infinito/Comun';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
+import { Icono } from '@/components/infinito/Iconos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = META('Mano de obra');
@@ -14,10 +15,10 @@ export default async function ManoDeObra() {
   const [ps, pagos] = await Promise.all([personal(), compras({ documento: 'pago', limite: 40 })]);
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Mano de obra" icono="👷" />
+      <Cabecera titulo="Mano de obra" />
       <div className="inf-dos">
-        <Link href="/infinito/mano-de-obra/pagar" className="inf-boton"><span aria-hidden="true">💵</span>Pagar</Link>
-        <Link href="/infinito/mano-de-obra/persona" className="inf-boton claro"><span aria-hidden="true">➕</span>Agregar persona</Link>
+        <Link href="/infinito/mano-de-obra/pagar" className="inf-boton"><span className="inf-boton-i"><Icono n="efectivo" /></span>Pagar</Link>
+        <Link href="/infinito/mano-de-obra/persona" className="inf-boton claro"><span className="inf-boton-i"><Icono n="mas" /></span>Agregar persona</Link>
       </div>
       <p className="inf-sub">Las facturas de contratistas se cargan en Compras, como “Mano de obra”.</p>
       <h2 className="inf-h2">Personas ({ps.length})</h2>
@@ -26,7 +27,7 @@ export default async function ManoDeObra() {
           {ps.map((p) => (
             <li key={p.id}>
               <div className="inf-tarjeta">
-                <span className="inf-tarjeta-i" aria-hidden="true">👷</span>
+                <span className="inf-tarjeta-i"><Icono n="persona" /></span>
                 <span className="inf-tarjeta-t">
                   <b>{p.nombre}</b>
                   <small>{[p.oficio, p.valor ? `${plata(p.valor, p.moneda)} por ${p.pago_por === 'semana' ? 'semana' : 'día'}` : ''].filter(Boolean).join(' · ') || 'Sin datos'}</small>

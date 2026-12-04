@@ -15,7 +15,7 @@ export default async function VenderUnidad({ params }: { params: Promise<{ id: s
   if (x.estado === 'vendida') redirect(`/infinito/ventas/unidad/${x.id}`);
   return (
     <main className="inf-pagina">
-      <Cabecera titulo={`Vender ${x.nombre}`} volver={`/infinito/ventas/unidad/${x.id}`} icono="🤝" />
+      <Cabecera titulo={`Vender ${x.nombre}`} volver={`/infinito/ventas/unidad/${x.id}`} />
       <Vender unidad={{ id: x.id, nombre: x.nombre, precio: x.precio, moneda: x.moneda, reserva: x.reserva }} />
     </main>
   );

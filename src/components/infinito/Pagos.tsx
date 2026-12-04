@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { plata, leerMonto, calcularPlan, sumarMeses, hoy, fecha as fechaCorta, MEDIOS_COBRO, type Moneda, type MedioCobro } from '@/lib/infinito';
 import { enviar, Paso, Opciones, Listo, CampoPlata, Cheque } from './Comun';
+import { Icono } from './Iconos';
 
 const fmt = (n: number) => (n ? n.toLocaleString('es-AR', { maximumFractionDigits: 2 }) : '');
 
@@ -36,14 +37,14 @@ export function PagarPersona({ personas, obras, inicial }: { personas: Persona[]
     return <Paso n={n} de={de} pregunta="¿A quién le pagás?" onSeguir={seguir} puedeSeguir={!!p}>
       <div className="inf-lista-gran">
         {personas.map((x) => <button key={x.id} type="button" className={`inf-opcion${p?.id === x.id ? ' on' : ''}`} onClick={() => { elegir(x); seguir(); }}>
-          <span aria-hidden="true">👷</span><span className="inf-opcion-t">{x.nombre}<small>{[x.oficio, x.valor ? `${plata(x.valor, x.moneda)} por ${x.pago_por === 'semana' ? 'semana' : 'día'}` : ''].filter(Boolean).join(' · ')}</small></span>
+          <span className="inf-opcion-i"><Icono n="persona" /></span><span className="inf-opcion-t">{x.nombre}<small>{[x.oficio, x.valor ? `${plata(x.valor, x.moneda)} por ${x.pago_por === 'semana' ? 'semana' : 'día'}` : ''].filter(Boolean).join(' · ')}</small></span>
         </button>)}
         {!personas.length && <p className="inf-sub">Todavía no hay personas cargadas. Agregalas en Mano de obra.</p>}
       </div>
     </Paso>;
   if (paso === 'obra')
     return <Paso n={n} de={de} pregunta="¿En qué obra trabajó?" onSeguir={seguir} puedeSeguir={!!obra} onAtras={atras}>
-      <Opciones opciones={obras.map((o) => ({ v: o.id, t: o.nombre, i: '🏗️' }))} valor={obra} onElegir={(v) => { setObra(v); seguir(); }} />
+      <Opciones opciones={obras.map((o) => ({ v: o.id, t: o.nombre, i: 'obra' }))} valor={obra} onElegir={(v) => { setObra(v); seguir(); }} />
     </Paso>;
   if (paso === 'cuanto')
     return <Paso n={n} de={de} pregunta={`¿Cuántos ${p?.pago_por === 'semana' ? 'semanas' : 'días'} le pagás?`} ayuda={p?.valor ? `${plata(p.valor, p.moneda)} por ${p.pago_por === 'semana' ? 'semana' : 'día'}` : 'Escribí el monto a pagar.'} onSeguir={seguir} puedeSeguir={leerMonto(monto) > 0} onAtras={atras}>
@@ -53,12 +54,12 @@ export function PagarPersona({ personas, obras, inicial }: { personas: Persona[]
         <button type="button" onClick={() => cambiarCant(cant + 1)} aria-label="Uno más">+</button>
       </div>
       <p className="inf-label">Total a pagar</p>
-      <Opciones columnas={2} opciones={[{ v: 'ARS', t: 'Pesos', i: '$' }, { v: 'USD', t: 'Dólares', i: 'US$' }]} valor={moneda} onElegir={(v) => setMoneda(v as Moneda)} />
+      <Opciones columnas={2} opciones={[{ v: 'ARS', t: 'Pesos', b: '$' }, { v: 'USD', t: 'Dólares', b: 'US$' }]} valor={moneda} onElegir={(v) => setMoneda(v as Moneda)} />
       <CampoPlata valor={monto} onCambio={setMonto} moneda={moneda} />
     </Paso>;
   if (paso === 'medio')
     return <Paso n={n} de={de} pregunta="¿Cómo le pagaste?" onSeguir={seguir} puedeSeguir={!!medio} onAtras={atras}>
-      <Opciones columnas={2} opciones={[{ v: 'efectivo', t: 'Efectivo', i: '💵' }, { v: 'transferencia', t: 'Transferencia', i: '🏦' }]} valor={medio} onElegir={(v) => { setMedio(v as 'efectivo' | 'transferencia'); seguir(); }} />
+      <Opciones columnas={2} opciones={[{ v: 'efectivo', t: 'Efectivo', i: 'efectivo' }, { v: 'transferencia', t: 'Transferencia', i: 'transferencia' }]} valor={medio} onElegir={(v) => { setMedio(v as 'efectivo' | 'transferencia'); seguir(); }} />
     </Paso>;
   return (
     <Paso n={n} de={de} pregunta="Revisá y guardá" onSeguir={async () => {
@@ -121,15 +122,15 @@ export function Vender({ unidad }: { unidad: { id: string; nombre: string; preci
     </Paso>;
   if (paso === 'precio')
     return <Paso n={n} de={de} pregunta={`¿A cuánto se vende ${unidad.nombre}?`} onSeguir={seguir} puedeSeguir={P > 0} onAtras={atras}>
-      <Opciones columnas={2} opciones={[{ v: 'USD', t: 'Dólares', i: 'US$' }, { v: 'ARS', t: 'Pesos', i: '$' }]} valor={moneda} onElegir={(v) => setMoneda(v as Moneda)} />
+      <Opciones columnas={2} opciones={[{ v: 'USD', t: 'Dólares', b: 'US$' }, { v: 'ARS', t: 'Pesos', b: '$' }]} valor={moneda} onElegir={(v) => setMoneda(v as Moneda)} />
       <CampoPlata valor={precio} onCambio={setPrecio} moneda={moneda} />
     </Paso>;
   if (paso === 'forma')
     return <Paso n={n} de={de} pregunta="¿Cómo lo paga?" onSeguir={seguir} puedeSeguir={!!forma} onAtras={atras}>
       <Opciones opciones={[
-        { v: 'contado', t: 'Todo junto (contado)', i: '💰' },
-        { v: 'anticipo', t: 'Anticipo + cuotas', i: '📅', d: 'Paga una parte ahora y el resto en cuotas' },
-        { v: 'cuotas', t: 'Todo en cuotas', i: '🗓️', d: 'Sin anticipo' },
+        { v: 'contado', t: 'Todo junto (contado)', i: 'efectivo' },
+        { v: 'anticipo', t: 'Anticipo + cuotas', i: 'calendario', d: 'Paga una parte ahora y el resto en cuotas' },
+        { v: 'cuotas', t: 'Todo en cuotas', i: 'pago', d: 'Sin anticipo' },
       ]} valor={forma} onElegir={(v) => { setForma(v as typeof forma); seguir(); }} />
     </Paso>;
   if (paso === 'anticipo')
@@ -210,17 +211,17 @@ export function Cobrar({ venta, monedaVenta, comprador, unidad, pendientes, deud
   if (paso === 'cuanto')
     return <Paso n={1} de={4} pregunta="¿Qué paga?" ayuda={`${comprador} · ${unidad} · debe ${plata(deuda, monedaVenta)}`} onSeguir={seguir} puedeSeguir={aplicado > 0 && aplicado <= deuda + 0.009}>
       <Opciones opciones={[
-        ...(prox ? [{ v: 'cuota' as const, t: `${prox.numero === 0 ? 'El anticipo' : `La cuota ${prox.numero}`}: ${plata(prox.resta, monedaVenta)}`, i: '📅', d: `Vence el ${fechaCorta(prox.vence)}` }] : []),
-        ...(pendientes.length > 1 ? [{ v: 'dos' as const, t: `Dos cuotas: ${plata(pendientes[0].resta + pendientes[1].resta, monedaVenta)}`, i: '📅' }] : []),
-        ...(pendientes.length > 2 ? [{ v: 'todo' as const, t: `Todo lo que debe: ${plata(deuda, monedaVenta)}`, i: '💰' }] : []),
-        { v: 'otro' as const, t: 'Otro monto', i: '✏️' },
+        ...(prox ? [{ v: 'cuota' as const, t: `${prox.numero === 0 ? 'El anticipo' : `La cuota ${prox.numero}`}: ${plata(prox.resta, monedaVenta)}`, i: 'calendario' as const, d: `Vence el ${fechaCorta(prox.vence)}` }] : []),
+        ...(pendientes.length > 1 ? [{ v: 'dos' as const, t: `Dos cuotas: ${plata(pendientes[0].resta + pendientes[1].resta, monedaVenta)}`, i: 'calendario' as const }] : []),
+        ...(pendientes.length > 2 ? [{ v: 'todo' as const, t: `Todo lo que debe: ${plata(deuda, monedaVenta)}`, i: 'cobrar' as const }] : []),
+        { v: 'otro' as const, t: 'Otro monto', i: 'editar' as const },
       ]} valor={cuanto} onElegir={(v) => { setCuanto(v); if (v !== 'otro') seguir(); }} />
       {cuanto === 'otro' && <CampoPlata valor={monto} onCambio={setMonto} moneda={monedaVenta} autoFocus />}
       {cuanto === 'otro' && aplicado > deuda + 0.009 && <p className="inf-error">Es más de lo que debe ({plata(deuda, monedaVenta)}).</p>}
     </Paso>;
   if (paso === 'moneda')
     return <Paso n={2} de={4} pregunta="¿En qué moneda pagó?" onSeguir={seguir} puedeSeguir={!otraMoneda || cot > 0} onAtras={atras}>
-      <Opciones columnas={2} opciones={[{ v: 'USD', t: 'Dólares', i: 'US$' }, { v: 'ARS', t: 'Pesos', i: '$' }]} valor={moneda} onElegir={(v) => { setMoneda(v as Moneda); if (v === monedaVenta) seguir(); }} />
+      <Opciones columnas={2} opciones={[{ v: 'USD', t: 'Dólares', b: 'US$' }, { v: 'ARS', t: 'Pesos', b: '$' }]} valor={moneda} onElegir={(v) => { setMoneda(v as Moneda); if (v === monedaVenta) seguir(); }} />
       {otraMoneda && (
         <>
           <label className="inf-campo">¿A cuánto tomaste el dólar?
@@ -232,7 +233,7 @@ export function Cobrar({ venta, monedaVenta, comprador, unidad, pendientes, deud
     </Paso>;
   if (paso === 'medio')
     return <Paso n={3} de={4} pregunta="¿Cómo pagó?" onSeguir={seguir} puedeSeguir={!!medio && (medio !== 'cheque' || (!!cheque.numero && !!cheque.fecha))} onAtras={atras}>
-      <Opciones columnas={2} opciones={(Object.keys(MEDIOS_COBRO) as MedioCobro[]).map((m) => ({ v: m, t: MEDIOS_COBRO[m], i: m === 'efectivo' ? '💵' : m === 'transferencia' ? '🏦' : '🧾' }))} valor={medio} onElegir={(v) => { setMedio(v); if (v !== 'cheque') seguir(); }} />
+      <Opciones columnas={2} opciones={(Object.keys(MEDIOS_COBRO) as MedioCobro[]).map((m) => ({ v: m, t: MEDIOS_COBRO[m], i: m }))} valor={medio} onElegir={(v) => { setMedio(v); if (v !== 'cheque') seguir(); }} />
       {medio === 'cheque' && <Cheque v={cheque} set={(x) => setCheque((c) => ({ ...c, ...x }))} />}
     </Paso>;
   return (

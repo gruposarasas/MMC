@@ -19,7 +19,7 @@ export default async function Cuotas() {
   ];
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Cuotas a cobrar" volver="/infinito/ventas" icono="📅" />
+      <Cabecera titulo="Cuotas a cobrar" volver="/infinito/ventas" />
       {grupos.map((g) => (
         <section key={g.t}>
           <h2 className={`inf-h2 ${g.c}`}>{g.t} ({g.xs.length})</h2>

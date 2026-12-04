@@ -4,6 +4,7 @@ import { plata, fecha, TIPOS_COMPRA, MEDIOS } from '@/lib/infinito';
 import { Cabecera, BotonAccion } from '@/components/infinito/Comun';
 import { PagarCompra, UnirRemito } from '@/components/infinito/Acciones';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
+import { Icono } from '@/components/infinito/Iconos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = META('Compra');
@@ -20,7 +21,7 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
   const titulo = c.documento === 'remito' ? 'Remito' : c.documento === 'pago' ? 'Pago de mano de obra' : 'Factura';
   return (
     <main className="inf-pagina">
-      <Cabecera titulo={titulo} volver={c.documento === 'pago' ? '/infinito/mano-de-obra' : '/infinito/compras'} icono={c.documento === 'remito' ? '🚚' : c.documento === 'pago' ? '👷' : '🧾'} />
+      <Cabecera titulo={titulo} volver={c.documento === 'pago' ? '/infinito/mano-de-obra' : '/infinito/compras'} />
       {c.anulada && <p className="inf-aviso mal">Anulada: {c.anulada_motivo}</p>}
       <dl className="inf-resumen">
         <div><dt>{c.documento === 'pago' ? 'A' : 'Proveedor'}</dt><dd>{c.documento === 'pago' ? c.persona : c.proveedor}</dd></div>
@@ -36,7 +37,7 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
         <div><dt>Cargó</dt><dd>{c.cargo || '—'}</dd></div>
       </dl>
       {c.foto && (c.foto_tipo === 'application/pdf'
-        ? <a className="inf-btn linea" href={`/api/inf/foto/${c.id}`} target="_blank" rel="noopener noreferrer">📄 Ver el comprobante</a>
+        ? <a className="inf-btn linea" href={`/api/inf/foto/${c.id}`} target="_blank" rel="noopener noreferrer"><Icono n="documento" />Ver el comprobante</a>
         // eslint-disable-next-line @next/next/no-img-element
         : <a href={`/api/inf/foto/${c.id}`} target="_blank" rel="noopener noreferrer" className="inf-foto-ver"><img src={`/api/inf/foto/${c.id}`} alt="Foto del comprobante" /></a>)}
       {!c.anulada && (

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { plata, leerMonto, TIPOS_UNIDAD, type Moneda } from '@/lib/infinito';
 import { toast } from '../Toast';
 import { enviar, Opciones, Cheque, CampoPlata } from './Comun';
+import { Icono } from './Iconos';
 
 /** Pagar una factura que quedó a pagar: se elige el medio con botones grandes. */
 export function PagarCompra({ id, monto, moneda }: { id: string; monto: number; moneda: Moneda }) {
@@ -12,11 +13,11 @@ export function PagarCompra({ id, monto, moneda }: { id: string; monto: number; 
   const [pago, setPago] = useState<'efectivo' | 'transferencia' | 'cheque' | null>(null);
   const [cheque, setCheque] = useState({ numero: '', banco: '', fecha: '' });
   const [enviando, setEnviando] = useState(false);
-  if (!abierto) return <button type="button" className="inf-btn" onClick={() => setAbierto(true)}>💸 Pagar {plata(monto, moneda)}</button>;
+  if (!abierto) return <button type="button" className="inf-btn" onClick={() => setAbierto(true)}><Icono n="pago" />Pagar {plata(monto, moneda)}</button>;
   return (
     <div className="inf-caja">
       <p className="inf-label">¿Cómo la pagaste?</p>
-      <Opciones columnas={2} opciones={[{ v: 'efectivo', t: 'Efectivo', i: '💵' }, { v: 'transferencia', t: 'Transferencia', i: '🏦' }, { v: 'cheque', t: 'Cheque', i: '🧾' }]} valor={pago} onElegir={(v) => setPago(v as typeof pago)} />
+      <Opciones columnas={2} opciones={[{ v: 'efectivo', t: 'Efectivo', i: 'efectivo' }, { v: 'transferencia', t: 'Transferencia', i: 'transferencia' }, { v: 'cheque', t: 'Cheque', i: 'cheque' }]} valor={pago} onElegir={(v) => setPago(v as typeof pago)} />
       {pago === 'cheque' && <Cheque v={cheque} set={(x) => setCheque((c) => ({ ...c, ...x }))} />}
       <div className="inf-paso-botones">
         <button type="button" className="inf-btn" disabled={!pago || enviando || (pago === 'cheque' && (!cheque.numero || !cheque.fecha))} onClick={async () => {
@@ -36,11 +37,11 @@ export function UnirRemito({ id, facturas }: { id: string; facturas: { id: strin
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   if (!facturas.length) return null;
-  if (!abierto) return <button type="button" className="inf-btn linea" onClick={() => setAbierto(true)}>🔗 Ya llegó la factura</button>;
+  if (!abierto) return <button type="button" className="inf-btn linea" onClick={() => setAbierto(true)}><Icono n="unir" />Ya llegó la factura</button>;
   return (
     <div className="inf-caja">
       <p className="inf-label">¿Cuál es la factura de este remito?</p>
-      <Opciones opciones={facturas.map((f) => ({ v: f.id, t: f.texto, i: '🧾' }))} onElegir={async (v) => {
+      <Opciones opciones={facturas.map((f) => ({ v: f.id, t: f.texto, i: 'factura' as const }))} onElegir={async (v) => {
         if (await enviar('/api/inf/compra', { id, accion: 'unir', factura: v })) { toast('Remito unido a su factura.'); router.refresh(); }
       }} />
       <button type="button" className="inf-btn linea" onClick={() => setAbierto(false)}>Cancelar</button>
@@ -53,7 +54,7 @@ export function Reservar({ id }: { id: string }) {
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [quien, setQuien] = useState('');
-  if (!abierto) return <button type="button" className="inf-btn linea" onClick={() => setAbierto(true)}>📌 Reservar</button>;
+  if (!abierto) return <button type="button" className="inf-btn linea" onClick={() => setAbierto(true)}><Icono n="reservar" />Reservar</button>;
   return (
     <div className="inf-caja">
       <label className="inf-campo">¿Para quién es la reserva?<input className="inf-input" value={quien} onChange={(e) => setQuien(e.target.value.slice(0, 160))} autoFocus placeholder="Nombre (y si dejó seña, cuánto)" /></label>
@@ -70,13 +71,13 @@ export function EditarUnidad({ u }: { u: { id: string; nombre: string; m2: numbe
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [v, setV] = useState({ nombre: u.nombre, m2: u.m2 ? String(u.m2).replace('.', ',') : '', precio: u.precio ? u.precio.toLocaleString('es-AR') : '', moneda: u.moneda, notas: u.notas });
-  if (!abierto) return <button type="button" className="inf-link" onClick={() => setAbierto(true)}>✏️ Cambiar precio o datos</button>;
+  if (!abierto) return <button type="button" className="inf-link" onClick={() => setAbierto(true)}><Icono n="editar" />Cambiar precio o datos</button>;
   return (
     <div className="inf-caja">
       <label className="inf-campo">Nombre<input className="inf-input" value={v.nombre} onChange={(e) => setV({ ...v, nombre: e.target.value })} /></label>
       <label className="inf-campo">Metros cuadrados<input className="inf-input" inputMode="decimal" value={v.m2} onChange={(e) => setV({ ...v, m2: e.target.value.replace(/[^\d,]/g, '') })} /></label>
       <span className="inf-label">Precio de lista</span>
-      <Opciones columnas={2} opciones={[{ v: 'USD', t: 'Dólares', i: 'US$' }, { v: 'ARS', t: 'Pesos', i: '$' }]} valor={v.moneda} onElegir={(m) => setV({ ...v, moneda: m as Moneda })} />
+      <Opciones columnas={2} opciones={[{ v: 'USD', t: 'Dólares', b: 'US$' }, { v: 'ARS', t: 'Pesos', b: '$' }]} valor={v.moneda} onElegir={(m) => setV({ ...v, moneda: m as Moneda })} />
       <CampoPlata valor={v.precio} onCambio={(p) => setV({ ...v, precio: p })} moneda={v.moneda} />
       <label className="inf-campo">Notas<input className="inf-input" value={v.notas} onChange={(e) => setV({ ...v, notas: e.target.value.slice(0, 300) })} placeholder="Ej.: esquina, frente al espacio verde" /></label>
       <div className="inf-paso-botones">
@@ -104,9 +105,9 @@ export function FormPersona({ p }: { p?: { id: string; nombre: string; oficio: s
       <label className="inf-campo">Oficio <small>(albañil, electricista, plomero…)</small><input className="inf-input" value={v.oficio} onChange={(e) => setV({ ...v, oficio: e.target.value.slice(0, 60) })} /></label>
       <label className="inf-campo">Teléfono <small>(opcional)</small><input className="inf-input" type="tel" inputMode="tel" value={v.telefono} onChange={(e) => setV({ ...v, telefono: e.target.value.slice(0, 30) })} /></label>
       <span className="inf-label">Cobra por</span>
-      <Opciones columnas={2} opciones={[{ v: 'dia', t: 'Día', i: '☀️' }, { v: 'semana', t: 'Semana', i: '🗓️' }]} valor={v.pago_por} onElegir={(x) => setV({ ...v, pago_por: x as 'dia' | 'semana' })} />
+      <Opciones columnas={2} opciones={[{ v: 'dia', t: 'Día', i: 'dia' }, { v: 'semana', t: 'Semana', i: 'calendario' }]} valor={v.pago_por} onElegir={(x) => setV({ ...v, pago_por: x as 'dia' | 'semana' })} />
       <span className="inf-label">¿Cuánto cobra por {v.pago_por === 'semana' ? 'semana' : 'día'}?</span>
-      <Opciones columnas={2} opciones={[{ v: 'ARS', t: 'Pesos', i: '$' }, { v: 'USD', t: 'Dólares', i: 'US$' }]} valor={v.moneda} onElegir={(m) => setV({ ...v, moneda: m as Moneda })} />
+      <Opciones columnas={2} opciones={[{ v: 'ARS', t: 'Pesos', b: '$' }, { v: 'USD', t: 'Dólares', b: 'US$' }]} valor={v.moneda} onElegir={(m) => setV({ ...v, moneda: m as Moneda })} />
       <CampoPlata valor={v.valor} onCambio={(x) => setV({ ...v, valor: x })} moneda={v.moneda} />
       <button type="submit" className="inf-btn" disabled={enviando || v.nombre.trim().length < 2}>{enviando ? 'Guardando…' : 'Guardar'}</button>
     </form>
@@ -151,7 +152,7 @@ export function PrecioMasivo({ obra, tipos }: { obra: string; tipos: { tipo: str
     <div className="inf-caja">
       <Opciones columnas={2} opciones={tipos.map((x) => ({ v: x.tipo, t: `${TIPOS_UNIDAD[x.tipo]?.varios ?? x.tipo} (${x.cantidad})` }))} valor={tipo} onElegir={setTipo} />
       <p className="inf-label">Precio para {t?.sinVender ?? 0} {TIPOS_UNIDAD[tipo]?.varios.toLowerCase()} sin vender</p>
-      <Opciones columnas={2} opciones={[{ v: 'USD', t: 'Dólares', i: 'US$' }, { v: 'ARS', t: 'Pesos', i: '$' }]} valor={moneda} onElegir={(m) => setMoneda(m as Moneda)} />
+      <Opciones columnas={2} opciones={[{ v: 'USD', t: 'Dólares', b: 'US$' }, { v: 'ARS', t: 'Pesos', b: '$' }]} valor={moneda} onElegir={(m) => setMoneda(m as Moneda)} />
       <CampoPlata valor={precio} onCambio={setPrecio} moneda={moneda} />
       <label className="inf-campo">Metros cuadrados <small>(opcional)</small><input className="inf-input" inputMode="decimal" value={m2} onChange={(e) => setM2(e.target.value.replace(/[^\d,]/g, ''))} /></label>
       <button type="button" className="inf-btn" disabled={!(leerMonto(precio) > 0)} onClick={async () => {

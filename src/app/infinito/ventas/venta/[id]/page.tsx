@@ -5,6 +5,7 @@ import { plata, fecha, hoy, MEDIOS_COBRO } from '@/lib/infinito';
 import { Cabecera, BotonAccion } from '@/components/infinito/Comun';
 import { recordatorio } from '@/components/infinito/Whatsapp';
 import { PantallaEntrar, META } from '@/components/infinito/Sesion';
+import { Icono } from '@/components/infinito/Iconos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = META('Venta');
@@ -22,7 +23,7 @@ export default async function Venta({ params }: { params: Promise<{ id: string }
   const prox = cs.find((c) => c.cobrado < c.monto);
   return (
     <main className="inf-pagina">
-      <Cabecera titulo={v.unidad} volver="/infinito/ventas" icono="🏡" />
+      <Cabecera titulo={v.unidad} volver="/infinito/ventas" />
       {v.anulada && <p className="inf-aviso mal">Venta anulada</p>}
       <p className="inf-estado vendida">Vendida a {v.comprador}</p>
       <div className="inf-numeros">
@@ -30,8 +31,8 @@ export default async function Venta({ params }: { params: Promise<{ id: string }
         <div className="ok"><span>Ya pagó</span><b>{plata(cobrado, v.moneda)}</b></div>
         <div className={vencido > 0.009 ? 'mal' : ''}><span>{vencido > 0.009 ? 'Debe (vencido)' : 'Le falta pagar'}</span><b>{plata(vencido > 0.009 ? vencido : deuda, v.moneda)}</b></div>
       </div>
-      {!v.anulada && deuda > 0.009 && <Link href={`/infinito/ventas/cobrar/${v.id}`} className="inf-btn">💰 Registrar un cobro</Link>}
-      {!v.anulada && prox && v.telefono && <a className="inf-btn wa" href={recordatorio({ comprador: v.comprador, telefono: v.telefono, numero: prox.numero, vence: prox.vence, resta: prox.monto - prox.cobrado, moneda: v.moneda, unidad: v.unidad }, h)} target="_blank" rel="noopener noreferrer">Recordarle la cuota por WhatsApp</a>}
+      {!v.anulada && deuda > 0.009 && <Link href={`/infinito/ventas/cobrar/${v.id}`} className="inf-btn"><Icono n="cobrar" />Registrar un cobro</Link>}
+      {!v.anulada && prox && v.telefono && <a className="inf-btn wa" href={recordatorio({ comprador: v.comprador, telefono: v.telefono, numero: prox.numero, vence: prox.vence, resta: prox.monto - prox.cobrado, moneda: v.moneda, unidad: v.unidad }, h)} target="_blank" rel="noopener noreferrer"><Icono n="mensaje" />Recordarle la cuota por WhatsApp</a>}
       <dl className="inf-resumen">
         <div><dt>Comprador</dt><dd>{v.comprador}{v.documento ? ` · DNI ${v.documento}` : ''}</dd></div>
         {v.telefono && <div><dt>Teléfono</dt><dd><a href={`tel:${v.telefono}`}>{v.telefono}</a></dd></div>}
@@ -50,7 +51,7 @@ export default async function Venta({ params }: { params: Promise<{ id: string }
               <span className="n">{c.numero === 0 ? (v.cuotas ? 'Anticipo' : 'Contado') : `Cuota ${c.numero}`}</span>
               <span className="f">{fecha(c.vence)}</span>
               <span className="m">{plata(c.monto, v.moneda)}</span>
-              <span className="e">{estado === 'pagada' ? '✓ Pagada' : estado === 'vencida' ? `Vencida${c.cobrado ? ` · falta ${plata(resta, v.moneda)}` : ''}` : estado === 'parcial' ? `Falta ${plata(resta, v.moneda)}` : 'A pagar'}</span>
+              <span className="e">{estado === 'pagada' ? 'Pagada' : estado === 'vencida' ? `Vencida${c.cobrado ? ` · falta ${plata(resta, v.moneda)}` : ''}` : estado === 'parcial' ? `Falta ${plata(resta, v.moneda)}` : 'A pagar'}</span>
             </li>
           );
         })}
@@ -61,7 +62,7 @@ export default async function Venta({ params }: { params: Promise<{ id: string }
           {cobros.map((c) => (
             <li key={c.id} className={c.anulado ? 'anulado' : ''}>
               <div className="inf-tarjeta">
-                <span className="inf-tarjeta-i" aria-hidden="true">{c.medio === 'cheque' ? '🧾' : c.medio === 'transferencia' ? '🏦' : '💵'}</span>
+                <span className="inf-tarjeta-i"><Icono n={c.medio} /></span>
                 <span className="inf-tarjeta-t">
                   <b>{plata(c.monto, c.moneda)}{c.moneda !== c.moneda_venta ? ` (= ${plata(c.aplicado, c.moneda_venta)}, dólar a ${plata(c.cotizacion ?? 0, 'ARS')})` : ''}</b>
                   <small>{fecha(c.fecha)} · {MEDIOS_COBRO[c.medio]}{c.medio === 'cheque' ? ` N° ${c.cheque_numero}, ${fecha(c.cheque_fecha)} · ${c.cheque_estado === 'depositado' ? 'depositado' : c.cheque_estado === 'rechazado' ? 'rechazado' : 'en cartera'}` : ''} · cargó {c.cargo || '—'}</small>

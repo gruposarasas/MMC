@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { plata, leerMonto, hoy, fecha as fechaCorta, normalizar, TIPOS_COMPRA, MEDIOS, type Moneda, type TipoCompra, type MedioPago } from '@/lib/infinito';
 import { toast } from '../Toast';
 import { enviar, Paso, Opciones, Listo, CampoPlata, Cheque } from './Comun';
+import { Icono } from './Iconos';
 
 type Obra = { id: string; nombre: string };
 type Prov = { id: string; nombre: string };
@@ -30,12 +31,12 @@ export function Foto({ foto, setFoto, que }: { foto: { blob: Blob; url: string; 
     <div className="inf-foto">
       {foto ? (
         <>
-          {foto.blob.type === 'application/pdf' ? <p className="inf-foto-pdf">📄 {foto.nombre}</p> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={foto.url} alt={`Foto de ${que}`} />}
+          {foto.blob.type === 'application/pdf' ? <p className="inf-foto-pdf"><Icono n="documento" />{foto.nombre}</p> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={foto.url} alt={`Foto de ${que}`} />}
           <button type="button" className="inf-link" onClick={() => setFoto(null)}>Sacar otra foto</button>
         </>
       ) : (
         <label className="inf-camara">
-          <span aria-hidden="true">📷</span>
+          <span className="inf-camara-i"><Icono n="camara" /></span>
           <b>Sacar foto {que === 'el remito' ? 'del remito' : 'de la factura'}</b>
           <small>o elegirla de la galería</small>
           <input type="file" accept="image/*,application/pdf" onChange={async (e) => {
@@ -127,7 +128,7 @@ export function CargarCompra({ documento, obras, proveedores, remitos }: { docum
     </Paso>;
   if (paso === 'obra')
     return <Paso n={n} de={de} pregunta="¿De qué obra es?" onSeguir={seguir} puedeSeguir={!!obra} onAtras={atras}>
-      <Opciones opciones={obras.map((o) => ({ v: o.id, t: o.nombre, i: '🏗️' }))} valor={obra} onElegir={(v) => { setObra(v); seguir(); }} />
+      <Opciones opciones={obras.map((o) => ({ v: o.id, t: o.nombre, i: 'obra' }))} valor={obra} onElegir={(v) => { setObra(v); seguir(); }} />
     </Paso>;
   if (paso === 'tipo')
     return <Paso n={n} de={de} pregunta="¿Qué es?" onSeguir={seguir} puedeSeguir={!!tipo} onAtras={atras}>
@@ -139,7 +140,7 @@ export function CargarCompra({ documento, obras, proveedores, remitos }: { docum
       <div className="inf-lista-gran">
         {lista.map((p) => <button key={p.id} type="button" className={`inf-opcion${prov?.id === p.id ? ' on' : ''}`} onClick={() => { setProv(p); setBusca(p.nombre); setUnir([]); seguir(); }}>{p.nombre}</button>)}
         {busca.trim().length >= 2 && !exacto && (
-          <button type="button" className={`inf-opcion nuevo${prov && !prov.id ? ' on' : ''}`} onClick={() => { setProv({ nombre: busca.trim() }); setUnir([]); seguir(); }}>➕ Agregar «{busca.trim()}»</button>
+          <button type="button" className={`inf-opcion nuevo${prov && !prov.id ? ' on' : ''}`} onClick={() => { setProv({ nombre: busca.trim() }); setUnir([]); seguir(); }}><span className="inf-opcion-i"><Icono n="mas" /></span><span className="inf-opcion-t">Agregar «{busca.trim()}»<small>Proveedor nuevo</small></span></button>
         )}
         {!lista.length && busca.trim().length < 2 && <p className="inf-sub">Todavía no hay proveedores: escribí el nombre del primero.</p>}
       </div>
@@ -150,14 +151,14 @@ export function CargarCompra({ documento, obras, proveedores, remitos }: { docum
         {pendientes.map((r) => {
           const on = unir.includes(r.id);
           return <button key={r.id} type="button" className={`inf-opcion${on ? ' on' : ''}`} aria-pressed={on} onClick={() => setUnir((u) => on ? u.filter((x) => x !== r.id) : [...u, r.id])}>
-            <span aria-hidden="true">{on ? '☑️' : '⬜'}</span><span className="inf-opcion-t">{r.detalle}<small>Llegó el {fechaCorta(r.fecha)}</small></span>
+            <span className={`inf-tilde${on ? ' on' : ''}`}>{on && <Icono n="check" />}</span><span className="inf-opcion-t">{r.detalle}<small>Llegó el {fechaCorta(r.fecha)}</small></span>
           </button>;
         })}
       </div>
     </Paso>;
   if (paso === 'monto')
     return <Paso n={n} de={de} pregunta="¿Cuánto es el total?" onSeguir={seguir} puedeSeguir={leerMonto(monto) > 0} onAtras={atras}>
-      <Opciones columnas={2} opciones={[{ v: 'ARS', t: 'Pesos', i: '$' }, { v: 'USD', t: 'Dólares', i: 'US$' }]} valor={moneda} onElegir={(v) => setMoneda(v as Moneda)} />
+      <Opciones columnas={2} opciones={[{ v: 'ARS', t: 'Pesos', b: '$' }, { v: 'USD', t: 'Dólares', b: 'US$' }]} valor={moneda} onElegir={(v) => setMoneda(v as Moneda)} />
       <CampoPlata valor={monto} onCambio={setMonto} moneda={moneda} autoFocus />
     </Paso>;
   if (paso === 'pago')

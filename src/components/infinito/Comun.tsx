@@ -3,7 +3,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from '../Toast';
-import { Marca } from './Logo';
+import { Marca, Isotipo } from './Logo';
+import { Icono, type IconoNombre } from './Iconos';
 
 /** POST con JSON. Devuelve la respuesta o null (y muestra el error). */
 export async function enviar(url: string, cuerpo?: object | FormData): Promise<Record<string, unknown> | null> {
@@ -17,20 +18,26 @@ export async function enviar(url: string, cuerpo?: object | FormData): Promise<R
   return j as Record<string, unknown>;
 }
 
-/** Barra de arriba: volver y título. */
-export function Cabecera({ titulo, volver = '/infinito', icono }: { titulo: string; volver?: string; icono?: string }) {
+/** Barra de arriba: volver, título y la marca chica. */
+export function Cabecera({ titulo, volver = '/infinito' }: { titulo: string; volver?: string }) {
   return (
     <header className="inf-cab">
-      <Link href={volver} className="inf-volver" aria-label="Volver">‹ Volver</Link>
-      <h1>{icono && <span aria-hidden="true">{icono} </span>}{titulo}</h1>
+      <Link href={volver} className="inf-volver"><Icono n="izquierda" />Volver</Link>
+      <h1>{titulo}</h1>
+      <Link href="/infinito" className="inf-cab-marca" aria-label="Inicio"><Isotipo tono="oscuro" /></Link>
     </header>
   );
 }
 
 export function Salir() {
   const router = useRouter();
-  return <button type="button" className="inf-salir" onClick={async () => { await enviar('/api/inf/salir'); router.refresh(); }}>Salir</button>;
+  return <button type="button" className="inf-salir" onClick={async () => { await enviar('/api/inf/salir'); router.refresh(); }}><Icono n="salir" />Salir</button>;
 }
+
+const iniciales = (n: string) => {
+  const p = n.trim().split(/\s+/);
+  return p.length > 1 ? `${p[0][0]}${/^\d+$/.test(p[1]) ? p[1] : p[1][0]}`.toUpperCase() : n.slice(0, 1).toUpperCase();
+};
 
 /** Ingreso: tocar el nombre y escribir la clave de 6 números en un teclado grande. */
 export function Entrar({ usuarios }: { usuarios: { id: string; nombre: string; rol: string }[] }) {
@@ -59,7 +66,13 @@ export function Entrar({ usuarios }: { usuarios: { id: string; nombre: string; r
         <>
           <h1>¿Quién sos?</h1>
           <div className="inf-lista-gran">
-            {usuarios.map((u) => <button key={u.id} type="button" className="inf-opcion" onClick={() => setQuien(u)}><span aria-hidden="true">{u.rol === 'dueno' ? '⭐' : '👤'}</span>{u.nombre}</button>)}
+            {usuarios.map((u) => (
+              <button key={u.id} type="button" className="inf-usuario" onClick={() => setQuien(u)}>
+                <span className="inf-avatar" aria-hidden="true">{iniciales(u.nombre)}</span>
+                <span className="inf-opcion-t">{u.nombre}<small>{u.rol === 'dueno' ? 'Dueño' : 'Administración'}</small></span>
+                <Icono n="derecha" />
+              </button>
+            ))}
           </div>
         </>
       ) : (
@@ -68,7 +81,7 @@ export function Entrar({ usuarios }: { usuarios: { id: string; nombre: string; r
           <p className="inf-sub">Escribí tu clave de 6 números</p>
           <div className="inf-puntos" aria-label={`${clave.length} de 6 números`}>{Array.from({ length: 6 }, (_, i) => <i key={i} className={i < clave.length ? 'on' : ''} />)}</div>
           <div className="inf-teclado">
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((t, i) => t ? <button key={i} type="button" onClick={() => tecla(t)} aria-label={t === '⌫' ? 'Borrar' : t}>{t}</button> : <span key={i} />)}
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((t, i) => t ? <button key={i} type="button" onClick={() => tecla(t)} aria-label={t === '⌫' ? 'Borrar' : t}>{t === '⌫' ? <Icono n="borrar" /> : t}</button> : <span key={i} />)}
           </div>
           <button type="button" className="inf-link" onClick={() => { setQuien(null); setClave(''); }}>No soy {quien.nombre}</button>
         </>
@@ -77,14 +90,15 @@ export function Entrar({ usuarios }: { usuarios: { id: string; nombre: string; r
   );
 }
 
-/** Botones grandes para elegir una opción (en vez de listas desplegables). */
-export function Opciones<T extends string>({ opciones, valor, onElegir, columnas = 1 }: { opciones: { v: T; t: string; i?: string; d?: string }[]; valor?: T | null; onElegir: (v: T) => void; columnas?: 1 | 2 }) {
+/** Botones grandes para elegir una opción (en vez de listas desplegables). i: ícono · b: un texto corto, como "US$". */
+export function Opciones<T extends string>({ opciones, valor, onElegir, columnas = 1 }: { opciones: { v: T; t: string; i?: IconoNombre; b?: string; d?: string }[]; valor?: T | null; onElegir: (v: T) => void; columnas?: 1 | 2 }) {
   return (
     <div className={`inf-opciones c${columnas}`} role="radiogroup">
       {opciones.map((o) => (
         <button key={o.v} type="button" role="radio" aria-checked={valor === o.v} className={`inf-opcion${valor === o.v ? ' on' : ''}`} onClick={() => onElegir(o.v)}>
-          {o.i && <span aria-hidden="true">{o.i}</span>}
+          {o.i ? <span className="inf-opcion-i"><Icono n={o.i} /></span> : o.b ? <span className="inf-opcion-i texto">{o.b}</span> : null}
           <span className="inf-opcion-t">{o.t}{o.d && <small>{o.d}</small>}</span>
+          {valor === o.v && <Icono n="check" className="inf-opcion-ok" />}
         </button>
       ))}
     </div>
@@ -97,6 +111,7 @@ export function Paso({ n, de, pregunta, ayuda, children, onSeguir, seguir = 'Sig
 }) {
   return (
     <section className="inf-paso">
+      <div className="inf-progreso" aria-hidden="true"><i style={{ width: `${(n / de) * 100}%` }} /></div>
       <p className="inf-paso-n">Paso {n} de {de}</p>
       <h2>{pregunta}</h2>
       {ayuda && <p className="inf-sub">{ayuda}</p>}
@@ -113,7 +128,7 @@ export function Paso({ n, de, pregunta, ayuda, children, onSeguir, seguir = 'Sig
 export function Listo({ titulo, detalle, botones }: { titulo: string; detalle?: React.ReactNode; botones: { t: string; href?: string; onClick?: () => void; linea?: boolean }[] }) {
   return (
     <section className="inf-listo" role="alert">
-      <div className="inf-listo-ok" aria-hidden="true">✓</div>
+      <div className="inf-listo-ok" aria-hidden="true"><Icono n="check" /></div>
       <h2>{titulo}</h2>
       {detalle && <div className="inf-listo-d">{detalle}</div>}
       <div className="inf-paso-botones">

@@ -28,12 +28,12 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
   const pct = r.unidades ? Math.round((r.estados.vendida / r.unidades) * 100) : 0;
   return (
     <main className="inf-pagina">
-      <Cabecera titulo="Resumen" icono="📊" />
+      <Cabecera titulo="Resumen" />
       {os.length > 1 && <nav className="inf-pestanas">{os.map((o) => <Link key={o.id} href={`/infinito/resumen?obra=${o.id}`} className={o.id === obra.id ? 'on' : ''}>{o.nombre}</Link>)}</nav>}
       <h2 className="inf-h2 inf-obra">{obra.nombre}</h2>
 
       <section className="inf-bloque">
-        <h3>🏡 Ventas</h3>
+        <h3>Ventas</h3>
         <div className="inf-avance" role="img" aria-label={`${r.estados.vendida} de ${r.unidades} vendidas`}><i style={{ width: `${pct}%` }} /></div>
         <p className="inf-sub"><b>{r.estados.vendida}</b> vendidas de {r.unidades} ({pct}%) · {r.estados.reservada} reservadas · {r.estados.disponible} disponibles</p>
         <div className="inf-cifras">
@@ -46,7 +46,7 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
       </section>
 
       <section className="inf-bloque">
-        <h3>🧾 Gastos de la obra</h3>
+        <h3>Gastos de la obra</h3>
         <div className="inf-cifras">
           <Cifra t="Materiales" x={r.gastos.materiales} />
           <Cifra t="Mano de obra" x={r.gastos.mano_obra} />
